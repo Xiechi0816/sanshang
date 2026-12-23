@@ -19,6 +19,7 @@
 | 手機 | `mobileDisplay`、`mobileTel` | 已填 |
 | LINE ID | `lineId`、`lineMessageBase`、`lineAddUrl` 三個一起改 | 已填 |
 | 付款說明 | `paymentNote` | 已填，可自行修改 |
+| 取件時間 | `pickupSameDay`、`pickupAsk` | 已填，50 張以內當天可取；超過或指定時間由門市確認。常見問題會一起變 |
 | 洗照片價格 | `pricing` | 1–99 張 $8、100–199 張 $6、200 張起專人報價 |
 
 電話有兩個欄位：一個是畫面上看到的，一個是按下去撥出的號碼（`tel:` 後面只放數字），兩個都要改。

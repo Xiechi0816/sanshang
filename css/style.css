@@ -113,6 +113,8 @@ h3{font-size:19px;font-weight:700}
 .rates dt{font-size:clamp(17px,1.7vw,24px);font-weight:500}
 .rates dd{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:600;font-size:clamp(56px,8.4vw,124px);line-height:1;letter-spacing:-.035em;white-space:nowrap}
 .rates dd small{margin-right:14px;font-size:15px;font-weight:400;letter-spacing:0;color:var(--sub);vertical-align:.3em}
+.when{display:flex;flex-direction:column;gap:2px;margin-top:22px;padding-left:18px;border-left:4px solid var(--sun);color:var(--sub);font-size:16px}
+.when b{color:var(--text);font-size:clamp(18px,1.6vw,22px);font-weight:700}
 .rates .q{font-family:inherit;font-weight:900;font-size:clamp(28px,3.6vw,52px);letter-spacing:0;line-height:1.2}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
 
