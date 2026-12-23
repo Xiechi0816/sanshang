@@ -140,7 +140,7 @@
 
   addEventListener("scroll", kick, { passive: true }); document.addEventListener("visibilitychange", kick); calm.addEventListener("change", kick);
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth * 2 - 1; ty = 1 - e.clientY / innerHeight * 2; } }, { passive: true });
-  new IntersectionObserver((e) => { on = e[0].isIntersecting; kick(); }).observe(box);
+  new IntersectionObserver((e) => { on = e[e.length - 1].isIntersecting; kick(); }).observe(box); // 快速捲走又捲回時會一次收到好幾筆，以最後一筆為準
   new ResizeObserver(() => { const r = stage.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) { layout(); if (ready) { draw(t0); words(); kick(); } } }).observe(stage);
   cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); ready = false; box.classList.add("plain"); });
 

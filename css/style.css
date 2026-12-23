@@ -60,6 +60,8 @@ p{text-wrap:pretty}
 .st-title span+span{margin-left:-.18em}
 .st-lead{left:max(clamp(20px,4vw,44px),calc((100vw - 1200px)/2));right:max(clamp(20px,4vw,44px),calc((100vw - 1200px)/2));bottom:clamp(26px,5svh,54px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
 .lead{font-size:clamp(16px,1.35vw,19px);font-weight:500;line-height:1.85}
+/* 動畫啟動（.live）前先藏起來，不然網路慢時會和第一段文字疊在一起 */
+.story:not(.live) .st-side{visibility:hidden}
 .st-side{left:max(clamp(20px,4vw,44px),calc((100vw - 1200px)/2));top:50%;width:min(36vw,440px);margin-top:-150px}
 .st-side h2{font-size:clamp(34px,4.3vw,66px);line-height:1.22}
 .st-side p{margin:20px 0 30px;font-size:clamp(16px,1.35vw,19px);font-weight:500;line-height:1.85}
