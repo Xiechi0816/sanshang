@@ -62,13 +62,14 @@ function applyConfig() {
   set("[data-line-add]", CONFIG.lineAddUrl);
   set("[data-food]", CONFIG.food.url);
   set("[data-line-general]", buildLineMessage("您好，我想詢問官網上沒有列出的品項，謝謝！"));
+  set("[data-line-ask]", buildLineMessage("您好，我在官網的常見問題沒有找到答案，想請問："));
   set("[data-line-id]", buildLineMessage("您好，我想詢問證件照，謝謝！"));
   set("[data-line-price]", buildLineMessage("您好，我想詢問洗照片與客製印製的報價，謝謝！"));
   $$("[data-img]").forEach((e) => { const s = CONFIG.images[e.dataset.img]; e.hidden = !s; if (s && e.getAttribute("src") !== s) e.src = s; });
   set("[data-upload]", uploadUrl());
   // 上傳頁另開分頁：上傳到一半不會因為按上一頁而中斷
   $$("[data-upload]").forEach((e) => { e.target = isFilled(CONFIG.uploadUrl) ? "_blank" : ""; e.rel = "noopener"; });
-  if (!onPhone) $$("[data-line-general],[data-line-id],[data-line-price]").forEach((e) => { e.target = "_blank"; e.rel = "noopener"; });
+  if (!onPhone) $$("[data-line-general],[data-line-ask],[data-line-id],[data-line-price]").forEach((e) => { e.target = "_blank"; e.rel = "noopener"; });
   const hours = isFilled(CONFIG.businessHours) ? CONFIG.businessHours : "營業時間待更新";
   text("#hours", hours); text("#footHours", hours);
   $$("[data-pickup]").forEach((e) => { e.textContent = CONFIG.food.pickup; });
@@ -102,7 +103,7 @@ function todayText(now) {
 }
 function buildToday() {
   const put = () => {
-    $("#now").textContent = todayText();
+    $$("#now,[data-now]").forEach((e) => { e.textContent = todayText(); });
     $$("[data-new-year]").forEach((e) => { e.textContent = taipei().day > CONFIG.closed.to ? "" : `${NEW_YEAR}，${reopen()}開始營業。`; });
   };
   put(); setInterval(put, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) put(); });
@@ -111,7 +112,7 @@ function buildToday() {
 /* ---------- 洗照片價格 ---------- */
 
 function buildPrice() {
-  const p = CONFIG.pricing, row = (n, v) => `<div><dt>${n}</dt><dd><small>每張</small>$${v}</dd></div>`;
+  const p = CONFIG.pricing, row = (n, v) => `<div><dt>${n}</dt><dd><small>每張</small><span class="amt">$${v}</span></dd></div>`;
   $("#rates").innerHTML = row(`1–${p.bulkFrom - 1} 張`, p.unitPrice) + row(`${p.bulkFrom}–${p.quoteFrom - 1} 張`, p.bulkUnitPrice) + `<div class="q"><dt>${p.quoteFrom} 張以上，或 A4 沖印</dt><dd>專屬報價</dd></div>`;
 }
 
@@ -130,7 +131,7 @@ const match = (s, cat = pick.cat, scene = pick.scene) => (cat === "全部" || s.
 
 function buildServices() {
   $("#cats").innerHTML = CATEGORIES.map((c) => `<button type="button" data-v="${c}">${c}<small>${SERVICES.filter((s) => match(s, c, null)).length}</small></button>`).join("");
-  $("#scenes").innerHTML = SCENES.map((c) => `<button type="button" data-v="${c}">${c}</button>`).join("");
+  $("#scenes").innerHTML = SCENES.map((c) => `<button type="button" class="picky" data-v="${c}">${c}</button>`).join("");
   $("#cats").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; pick.cat = b.dataset.v; if (!SERVICES.some((s) => match(s))) pick.scene = null; pick.all = false; shuffle(renderServices); });
   $("#scenes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; pick.scene = pick.scene === b.dataset.v ? null : b.dataset.v; pick.all = false; shuffle(renderServices); });
   $("#more").addEventListener("click", () => { const i = $$(".tile").length; pick.all = true; renderServices(); $$(".tile")[i]?.focus({ preventScroll: true }); });
@@ -145,12 +146,12 @@ function renderServices() {
   const all = SERVICES.filter((s) => match(s)), LIMIT = 10, wide = pick.cat === "全部" && !pick.scene, cut = small.matches && !pick.all && all.length > LIMIT + 2;
   $("#tiles").innerHTML = (cut ? all.slice(0, LIMIT) : all).map((s) => `
     <li${wide && s.big ? ' class="big-t"' : ""} data-k="${s.image}"><button class="tile" type="button" data-i="${SERVICES.indexOf(s)}" aria-haspopup="dialog">
-      <span class="pic">${s.seasonal ? '<span class="season">季節推薦</span>' : ""}${shot(s, wide && s.big ? "(max-width:767px) 92vw, 640px" : "(max-width:767px) 45vw, (max-width:1040px) 30vw, 310px", ' loading="lazy" decoding="async"')}</span>
+      <span class="pic">${s.seasonal ? '<span class="season">季節<br>推薦</span>' : ""}${shot(s, wide && s.big ? "(max-width:767px) 92vw, 640px" : "(max-width:767px) 45vw, (max-width:1040px) 30vw, 310px", ' loading="lazy" decoding="async"')}</span>
       <span class="t-n">${esc(s.name)}</span>
       <span class="t-d">${phrases(esc(SERVICE_MORE[s.image]?.ideas[0] || s.description))}</span>
     </button></li>`).join("");
   $("#more").hidden = !cut;
-  $("#more").textContent = `再看其他 ${all.length - LIMIT} 項`;
+  $("#more").innerHTML = `再看<br>${all.length - LIMIT} 項`;
   $("#count").textContent = `目前顯示 ${all.length} 項服務`;
 }
 
@@ -167,27 +168,36 @@ function buildShelf() {
 const touch = matchMedia("(pointer:coarse),(max-width:767px)");   // 手機、平板：動態從簡，捲動才會順
 const canMorph = () => "startViewTransition" in document && !calm.matches && !touch.matches && !document.hidden;
 const tag = (els, on) => els.forEach((e) => { e.style.viewTransitionName = on ? "k-" + e.dataset.k : ""; });
+let shuffleId = 0, shotEl = null;
 // 篩選：留下來的商品滑到新位置
 function shuffle(change) {
   if (!canMorph()) return change();
+  const id = ++shuffleId;
   tag($$("#tiles li"), true);
-  document.startViewTransition(() => { change(); tag($$("#tiles li"), true); }).finished.finally(() => tag($$("#tiles li"), false));
+  document.startViewTransition(() => { change(); tag($$("#tiles li"), true); }).finished.catch(() => {}).finally(() => { if (id === shuffleId) tag($$("#tiles li"), false); });
 }
 // 打開商品：清單上的圖直接放大成彈窗裡的圖
 function grow(from, change) {
   const r = from?.getBoundingClientRect();
-  if (!r?.width || r.bottom < 0 || r.top > innerHeight || !canMorph()) return change();
-  from.style.viewTransitionName = "shot";
-  document.startViewTransition(() => { from.style.viewTransitionName = ""; change(); $("#mImg img").style.viewTransitionName = "shot"; }).finished.finally(() => { const i = $("#mImg img"); if (i) i.style.viewTransitionName = ""; });
+  if (!from?.naturalWidth || !r?.width || r.bottom < 0 || r.top > innerHeight || !canMorph()) return change();
+  if (shotEl) shotEl.style.viewTransitionName = "";
+  const old = $("#mImg img"); if (old) old.style.viewTransitionName = "";
+  shotEl = from; from.style.viewTransitionName = "shot";
+  document.startViewTransition(() => { from.style.viewTransitionName = ""; if (change() !== false) $("#mImg img").style.viewTransitionName = "shot"; }).finished.catch(() => {}).finally(() => { const i = $("#mImg img"); if (i) i.style.viewTransitionName = ""; });
 }
 
 /* ---------- 商品彈窗 ---------- */
 
-let modalFrom = null;
-function openModal(s, from) { grow(from && $("img", from), () => fillModal(s, from)); }
-function fillModal(s, from) {
-  const m = $("#modal"), x = SERVICE_MORE[s.image] || { ideas: [], tip: "", pair: [] };
+let modalFrom = null, modalReq = 0, leaving = false;
+// 打開彈窗時在瀏覽紀錄多放一格，手機按返回鍵就只關彈窗，不會離開網站
+const markBack = () => { try { if (!history.state?.modal) history.pushState({ modal: 1 }, ""); } catch { /* 不能寫入瀏覽紀錄 */ } };
+function openModal(s, from) {
   if (from) modalFrom = from;
+  const req = ++modalReq;   // 連點時只開最後一次點的
+  grow(from && $("img", from), () => (req === modalReq ? fillModal(s) : false));
+}
+function fillModal(s) {
+  const m = $("#modal"), x = SERVICE_MORE[s.image] || { ideas: [], tip: "", pair: [] };
   $("#mName").textContent = s.name;
   $("#mDesc").textContent = s.description;
   $("#mIdea").innerHTML = list(x.ideas);
@@ -196,17 +206,25 @@ function fillModal(s, from) {
   $("#mConf").innerHTML = list(s.confirm);
   $("#mPair").innerHTML = x.pair.map(byKey).filter(Boolean).map((p) => `<button type="button" data-k="${p.image}">${shot(p, "84px")}${esc(shortName(p))}</button>`).join("");
   // 洗照片走上傳頁，其他商品先問 LINE
-  const wash = s.image === "photo"; $("#mUp").hidden = !wash; $("#mAsk").classList.toggle("red", !wash); $("#mAsk").classList.toggle("line", wash);
+  const wash = s.image === "photo"; $("#mUp").hidden = !wash; $("#mAsk").classList.toggle("dk", !wash);
   wireAsk($("#mAsk"), `您好，我在官網看到【${s.name}】客製服務，想詢問尺寸與報價，謝謝！`);
   $("#mImg").innerHTML = `<img src="${productSrc(s, true)}" width="1400" height="1050" alt="${esc(s.name)}示意圖">`;
-  if (!m.open) m.showModal();
+  if (!m.open) { m.showModal(); if (!leaving) markBack(); }
   $(".m-in").scrollTop = 0; $(".m-body").scrollTop = 0;
 }
 function buildModal() {
   const m = $("#modal");
   $(".m-x").addEventListener("click", () => m.close());
-  m.addEventListener("click", (e) => { if (e.target === m) m.close(); const b = e.target.closest("#mPair button"); if (b) { openModal(byKey(b.dataset.k)); $("#mName").focus({ preventScroll: true }); } });
-  m.addEventListener("close", () => { if (modalFrom?.isConnected) modalFrom.focus({ preventScroll: true }); });
+  m.addEventListener("click", (e) => { if (e.target === m && e.detail < 2) m.close(); const b = e.target.closest("#mPair button"); if (b) { openModal(byKey(b.dataset.k)); $("#mName").focus({ preventScroll: true }); } });
+  addEventListener("popstate", () => {
+    if (leaving) { leaving = false; if (m.open) markBack(); return; }   // 自己關掉彈窗後退回來的那一格
+    ++modalReq; if (m.open) m.close();
+  });
+  m.addEventListener("close", () => {
+    if (m.open) return;
+    if (!leaving && history.state?.modal) { leaving = true; history.back(); setTimeout(() => { leaving = false; }, 800); }
+    if (modalFrom?.isConnected) modalFrom.focus({ preventScroll: true });
+  });
 }
 
 /* ---------- 場合 ---------- */
@@ -223,7 +241,7 @@ function buildOccasions() {
     $("#occPanel").setAttribute("aria-label", o.name);
     $("#occPanel").innerHTML = `<div class="occ-s"><div><div class="h"><h3>${o.name}</h3>${o.when ? `<p class="w">${esc(o.when)}</p>` : ""}</div><p class="l">${esc(o.lead)}</p>
       <div class="picks">${o.picks.map((p) => { const s = byKey(p.key); return `<button type="button" data-k="${p.key}" aria-haspopup="dialog"><span>${shot(s, "96px", ' loading="lazy"')}</span><div><b>${esc(shortName(s))}</b><i>${esc(p.why)}</i></div></button>`; }).join("")}</div></div>
-      <div><p class="hint"><b>選哪張照片</b>${esc(o.photoHint)}</p><p class="say">${esc(o.ask)}</p><a class="btn red wide" href="#">${ico("line")}${onPhone ? "用 LINE 傳這句話" : "複製這句話，開啟 LINE"}</a></div></div>`;
+      <div><p class="hint"><b>選哪張照片</b>${esc(o.photoHint)}</p><p class="say">${esc(o.ask)}</p><a class="btn bub dk wide" href="#">${ico("line")}${onPhone ? "用 LINE 傳這句話" : "複製這句話，開啟 LINE"}</a></div></div>`;
     wireAsk($("#occPanel .btn"), o.ask);
   };
   draw(); go = tabs(box, OCCASIONS, show);
@@ -306,14 +324,14 @@ function renderSize() {
     <div><h3>${s.name}</h3><p class="cm">${s.label}</p><ul>${list(s.fit)}</ul><p class="n">${esc(s.note)}</p></div>
     <div class="c2"><h4>填滿這張紙，會裁掉哪裡</h4><div class="cf">${fig}</div>
       <p class="fine">畫斜線的地方不會印出來。想保留整張，可以請門市留白邊。</p>
-      ${wash ? `<a class="btn red" href="${esc(uploadUrl())}" target="_blank" rel="noopener">${ico("upload")}上傳照片，洗 ${s.name}</a>` : `<a class="btn line" id="sizeAsk" href="#">${ico("line")}LINE 詢價</a>`}</div></div>`;
+      ${wash ? `<a class="btn red" href="${esc(uploadUrl())}" target="_blank" rel="noopener">${ico("upload")}上傳照片，洗 ${s.name}</a>` : `<a class="btn bub" id="sizeAsk" href="#">${ico("line")}LINE 詢價</a>`}</div></div>`;
   if (!wash) wireAsk($("#sizeAsk"), `您好，我想詢問【${s.name}】的報價，謝謝！`);
 }
 
 /* ---------- 洗照片教學 ---------- */
 
 function buildGuide() {
-  $("#sendTabs").innerHTML = GUIDE.send.map((g, i) => `<button type="button" role="tab" id="gst${i}" aria-controls="sendPanel">${g.title}</button>`).join("");
+  $("#sendTabs").innerHTML = GUIDE.send.map((g, i) => `<button type="button" class="picky" role="tab" id="gst${i}" aria-controls="sendPanel">${g.title}</button>`).join("");
   tabs($("#sendTabs"), GUIDE.send, (i) => {
     const g = GUIDE.send[i]; $("#sendPanel").setAttribute("aria-labelledby", "gst" + i);
     $("#sendPanel").innerHTML = `<ol>${g.steps.map((s, n) => `<li><b>${n + 1}</b><span>${esc(s)}</span></li>`).join("")}</ol><p class="fine">說明出處：${sources([g.source])}</p>`;
@@ -357,15 +375,16 @@ async function copyText(text) {
 
 function buildMisc() {
   const nav = $(".nav"), btn = $(".menu-btn"), menu = $("#menu");
-  const toggle = (on) => { menu.classList.toggle("on", on); btn.setAttribute("aria-expanded", on); btn.textContent = on ? "關閉" : "選單"; };
+  const toggle = (on) => { menu.classList.toggle("on", on); btn.setAttribute("aria-expanded", on); btn.lastElementChild.textContent = on ? "關閉" : "選單"; document.documentElement.classList.toggle("mn", on); };
   btn.addEventListener("click", () => toggle(!menu.classList.contains("on")));
   menu.addEventListener("click", (e) => { if (e.target.closest("a")) toggle(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("on")) { toggle(false); btn.focus(); } });
-  document.addEventListener("click", (e) => { if (menu.classList.contains("on") && !e.target.closest(".nav")) toggle(false); });
+  document.addEventListener("click", (e) => { if (menu.classList.contains("on") && !e.target.closest("#menu,.menu-btn")) toggle(false); });
+  matchMedia("(max-width:1040px)").addEventListener("change", (e) => { if (!e.matches && menu.classList.contains("on")) toggle(false); });
   $("#copyId")?.addEventListener("click", async (e) => { const b = e.currentTarget; toast((await copyText(CONFIG.lineId)) ? "LINE ID 已複製" : `請手動複製：${CONFIG.lineId}`); b.focus({ preventScroll: true }); });
 
   // 捲動：選單底色、目前所在區塊、一疊照片在布上攤開
-  const story = $("#story"), pile = $("#pile"), links = $$(".links a"), secs = links.map((a) => $(a.getAttribute("href")));
+  const story = $("#story"), pile = $("#pile"), links = $$("#menu > a"), secs = links.map((a) => $(a.getAttribute("href")));
   let raf = 0;
   const slide = touch.matches && !calm.matches && "IntersectionObserver" in window;
   const paint = () => {

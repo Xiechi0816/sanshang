@@ -6,7 +6,7 @@
   const food = document.getElementById("food"), store = document.getElementById("store");
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, canWatch = "IntersectionObserver" in window;
   const watch = (els, fn, opt) => { const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), opt); els.forEach((e) => io.observe(e)); };
-  const loaded = (img, fn) => { if (img.complete && img.naturalWidth) return fn(); const go = () => { clearTimeout(t); fn(); }, t = setTimeout(go, 6000); img.addEventListener("load", go, { once: true }); img.addEventListener("error", go, { once: true }); };
+  const loaded = (img, fn) => { if (img.complete) return fn(); const go = () => { clearTimeout(t); fn(); }, t = setTimeout(go, 6000); img.addEventListener("load", go, { once: true }); img.addEventListener("error", go, { once: true }); };
 
   /* 餐桌 */
   if (food && canWatch) {
