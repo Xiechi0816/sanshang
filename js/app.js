@@ -1,12 +1,16 @@
 /* 三上照相館 官方網站｜互動程式（不使用任何套件）
-   店家資料、服務、價格、常見問題都在 js/config.js */
+   店家資料、服務、價格在 js/config.js；場合、證件照規格、教學、常見問題在 js/content.js */
 "use strict";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const isFilled = (v) => typeof v === "string" && v.trim() !== "" && !/^\s*\[/.test(v);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const isMobile = () => matchMedia("(max-width:767px)").matches;
+const small = matchMedia("(max-width:767px)"), mid = matchMedia("(max-width:1160px)");
+const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+const list = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
+const sources = (a) => a.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.text)}</a>`).join("");
 
 /* ---------- LINE ---------- */
 
@@ -15,76 +19,98 @@ const onPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macin
 function buildLineMessage(message) {
   return onPhone ? CONFIG.lineMessageBase + encodeURIComponent(message) : CONFIG.lineAddUrl;
 }
-
 const productLink = (productName) => buildLineMessage(`您好，我在官網看到【${productName}】客製服務，想詢問尺寸與報價，謝謝！`);
+const uploadUrl = () => (isFilled(CONFIG.uploadUrl) ? CONFIG.uploadUrl : buildLineMessage("您好，我想線上傳照片沖洗，請提供上傳方式，謝謝！"));
+// 電腦版開啟 LINE 時，順便把要問的話複製起來，貼到對話框就能問
+function wireAsk(a, message) {
+  a.href = buildLineMessage(message);
+  if (onPhone) return;
+  a.target = "_blank"; a.rel = "noopener";
+  a.onclick = async () => { if (await copyText(message)) toast("問句已複製，加入 LINE 後貼上就能問"); };
+}
 
-const uploadMessage = () => "您好，我想線上傳照片沖洗，請提供上傳方式，謝謝！";
-const uploadUrl = () => (isFilled(CONFIG.uploadUrl) ? CONFIG.uploadUrl : buildLineMessage(uploadMessage()));
+/* ---------- 分頁籤（方向鍵可以切換） ---------- */
 
-/* ---------- 圖示（同一套線條） ---------- */
-
-const ICONS = {
-  photo: "M4 5h16v14H4zM4 15l4.500-4 4 3.500 3-2.500L20 16M15.500 9h.01",
-  id: "M5 4h14v16H5zM12 11.500a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600ZM7.800 17c.5-2.200 2.100-3.300 4.200-3.300s3.700 1.100 4.200 3.300",
-  camera: "M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 16.300a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400Z",
-  mug: "M5 5h11v14H5zM16 8.500h1.500A2.500 2.500 0 0 1 20 11v2a2.500 2.500 0 0 1-2.500 2.500H16",
-  pillow: "M4 4.500c5 1.500 11 1.500 16 0-1.500 5-1.500 10 0 15-5-1.500-11-1.500-16 0 1.500-5 1.500-10 0-15Z",
-  puzzle: "M4 8h4.500a2 2 0 1 1 4 0H17v4a2 2 0 1 1 0 4v4H4v-4.500a2 2 0 1 0 0-4Z",
-  key: "M8 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM10.500 10.500l2 2M12 12h8v8h-8z",
-  bag: "M5 9h14v11H5zM8.500 12V7.500a3.500 3.500 0 0 1 7 0V12",
-  mouse: "M3.500 8h13v11h-13zM19 5.500a2 2 0 0 1 2 2v2.500a2 2 0 0 1-4 0V7.500a2 2 0 0 1 2-2Z",
-  shirt: "M9 4 3.500 7l1.700 4L7.500 10v10h9V10l2.300 1 1.700-4L15 4c-.6 1.700-1.700 2.500-3 2.500S9.600 5.700 9 4Z",
-  frame: "M4 4h16v16H4zM7.500 7.500h9v9h-9z",
-  canvas: "M4 6.500 16.500 5v14L4 17.500zM16.500 5 20 7v10l-3.500 2",
-  card: "M3.500 6.500h17v11h-17zM7 11h5M7 14h3M16.500 10.500h.01",
-  poster: "M6 3.500h12v17H6zM9 8h6M9 11.500h6M9 15h3",
-  banner: "M3.500 4v16M20.500 4v16M3.500 7c5.500 1.500 11.500 1.500 17 0v7.500c-5.500 1.500-11.500 1.500-17 0",
-  tarp: "M4 6h16v12H4zM6.500 8.500h.01M17.500 8.500h.01M6.500 15.500h.01M17.500 15.500h.01",
-  copy: "M8 8h12v12H8zM16 8V4H4v12h4",
-  laminate: "M3.500 5h17v14h-17zM6.500 8h11v8h-11z",
-  calendar: "M4 6.500h16V20H4zM4 11h16M8 4v4M16 4v4",
-  postcard: "M3.500 6h17v12h-17zM12 9v6M15 14.500h3M15.500 9h2.500v2.500h-2.500z",
-  wedding: "M3.500 7h17v12h-17zM3.500 7.500 12 14l8.500-6.500",
-  redpacket: "M6.500 3.500h11v17h-11zM6.500 7c3.500 2.500 7.500 2.500 11 0M12 12.500v3M10.500 14h3",
-  poker: "M8.500 5h10.500v15H8.500zM5 7l3.500-1M5 7l2.500 11M13.700 10c1 1.300 2 2 2 3.100 0 1.500-1.600 1.500-2 .5-.4 1-2 1-2-.5 0-1.100 1-1.800 2-3.100Z"
-};
-const icon = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k] || ICONS.photo}"/></svg>`;
+function tabs(box, items, show, first = 0) {
+  const all = () => $$("[role=tab]", box);
+  const go = (i, focus) => {
+    all().forEach((b, j) => { b.setAttribute("aria-selected", i === j); b.tabIndex = i === j ? 0 : -1; });
+    if (focus) { all()[i].focus({ preventScroll: true }); all()[i].scrollIntoView({ block: "nearest", inline: "center" }); }
+    show(i, focus);
+  };
+  box.addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) go(all().indexOf(b), true); });
+  box.addEventListener("keydown", (e) => {
+    const n = items.length, i = all().findIndex((b) => b.getAttribute("aria-selected") === "true");
+    const to = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i + n - 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (to != null) { e.preventDefault(); go(to, true); }
+  });
+  go(first);
+  return go;
+}
 
 /* ---------- 店家資料套用到頁面 ---------- */
 
 function applyConfig() {
+  const text = (s, v) => { const e = $(s); if (e) e.textContent = v; };
   $$("[data-c]").forEach((e) => { e.textContent = CONFIG[e.dataset.c]; });
-  const set = (s, href, text) => $$(s).forEach((e) => { e.href = href; if (text) e.textContent = text; });
+  const set = (s, href, t) => $$(s).forEach((e) => { e.href = href; if (t) e.textContent = t; });
   set("[data-tel-land]", CONFIG.landlineTel, CONFIG.landlineDisplay);
   set("[data-tel-mob]", CONFIG.mobileTel, CONFIG.mobileDisplay);
   set("[data-tel]", CONFIG.landlineTel);
+  set("[data-telm]", CONFIG.mobileTel);
   set("[data-map]", encodeURI(decodeURI(CONFIG.googleMapsUrl)));
   set("[data-line-add]", CONFIG.lineAddUrl);
   set("[data-food]", CONFIG.food.url);
   set("[data-line-general]", buildLineMessage("您好，我想詢問官網上沒有列出的品項，謝謝！"));
   set("[data-line-id]", buildLineMessage("您好，我想詢問證件照，謝謝！"));
+  set("[data-line-price]", buildLineMessage("您好，我想詢問洗照片與客製印製的報價，謝謝！"));
   $$("[data-img]").forEach((e) => { const s = CONFIG.images[e.dataset.img]; e.hidden = !s; if (s && e.getAttribute("src") !== s) e.src = s; });
   set("[data-upload]", uploadUrl());
   // 上傳頁另開分頁：上傳到一半不會因為按上一頁而中斷
   $$("[data-upload]").forEach((e) => { e.target = isFilled(CONFIG.uploadUrl) ? "_blank" : ""; e.rel = "noopener"; });
-  if (!onPhone) $$("[data-line-general],[data-line-id],[data-line-price],#mAsk").forEach((e) => { e.target = "_blank"; e.rel = "noopener"; });
-  set("[data-line-price]", buildLineMessage("您好，我想詢問洗照片與客製印製的報價，謝謝！"));
-  $("#hours").textContent = isFilled(CONFIG.businessHours) ? CONFIG.businessHours : "營業時間待更新";
+  if (!onPhone) $$("[data-line-general],[data-line-id],[data-line-price]").forEach((e) => { e.target = "_blank"; e.rel = "noopener"; });
+  const hours = isFilled(CONFIG.businessHours) ? CONFIG.businessHours : "營業時間待更新";
+  text("#hours", hours); text("#footHours", hours);
   $$("[data-pickup]").forEach((e) => { e.textContent = CONFIG.food.pickup; });
-  $("#sameDay").textContent = CONFIG.food.sameDay;
-  $("#year").textContent = new Date().getFullYear();
+  text("#sameDay", CONFIG.food.sameDay);
+  text("#year", new Date().getFullYear());
+  $$("[data-n]").forEach((e) => { e.textContent = SERVICES.length; });
+}
+
+/* ---------- 今天營業到幾點（一律用台灣時間） ---------- */
+
+function todayText(now = new Date()) {
+  const f = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(now).map((x) => [x.type, x.value]));
+  const day = `${f.year}-${f.month}-${f.day}`, t = `${f.hour}:${f.minute}`, w = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(f.weekday);
+  const h = /^週一至週六 (\d\d:\d\d)–(\d\d:\d\d)（週日公休）$/.exec(CONFIG.businessHours || ""), c = CONFIG.closed;
+  if (!h) return isFilled(CONFIG.businessHours) ? CONFIG.businessHours : "營業時間待更新";
+  if (c && day >= c.from && day <= c.to) return c.text;
+  if (w === 0) return `今天週日公休，平日 ${h[1]} 開門`;
+  if (CONFIG.askDays?.includes(day)) return "今天是國定假日，請先來電或 LINE 確認";
+  if (t < h[1]) return `今天 ${h[1]} 開門，營業到 ${h[2]}`;
+  return t < h[2] ? `今天營業到 ${h[2]}` : `今天已打烊，營業時間 ${CONFIG.businessHours}`;
+}
+function buildToday() {
+  const put = () => { $("#now").textContent = todayText(); };
+  put(); setInterval(put, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) put(); });
 }
 
 /* ---------- 洗照片價格 ---------- */
 
 function buildPrice() {
-  const p = CONFIG.pricing, row = (n, v) => `<div><dt>${n}</dt><dd${typeof v === "number" ? "" : ' class="q"'}>${typeof v === "number" ? `<small>每張</small>$${v}` : v}</dd></div>`;
-  $("#rates").innerHTML = row(`1–${p.bulkFrom - 1} 張`, p.unitPrice) + row(`${p.bulkFrom}–${p.quoteFrom - 1} 張`, p.bulkUnitPrice) + row(`${p.quoteFrom} 張以上，或 A4 沖印`, "專屬報價");
+  const p = CONFIG.pricing, row = (n, v) => `<div><dt>${n}</dt><dd><small>每張</small>$${v}</dd></div>`;
+  $("#rates").innerHTML = row(`1–${p.bulkFrom - 1} 張`, p.unitPrice) + row(`${p.bulkFrom}–${p.quoteFrom - 1} 張`, p.bulkUnitPrice) + `<div class="q"><dt>${p.quoteFrom} 張以上，或 A4 沖印</dt><dd>專屬報價</dd></div>`;
 }
 
-/* ---------- 23 項服務 ---------- */
+/* ---------- 服務 ---------- */
 
-const productSrc = (s) => "images/products/" + (/\.\w+$/.test(s.image) ? s.image : s.image + ".webp");
+const productSrc = (s, big) => "images/products/" + (/\.\w+$/.test(s.image) ? s.image : s.image + (big ? "@2" : "") + ".webp");
+// 小、中、大三種檔案，瀏覽器依螢幕自己挑
+const shot = (s, sizes, more = "") => { const m = productSrc(s); return `<img src="${m}"${m === `images/products/${s.image}.webp` ? ` srcset="images/products/${s.image}@s.webp 440w, ${m} 880w, ${productSrc(s, true)} 1400w" sizes="${sizes}"` : ""} width="880" height="660"${more} alt="">`; };
+const byKey = (k) => SERVICES.find((s) => s.image === k);
+// 換行時整句一起換，不把「掛在」拆成兩行
+const phrases = (t) => t.replace(/[^，。；]+[，。；]?/g, '<span class="nb2">$&</span>');
+const shortName = (s) => s.name.split("／")[0];
 
 const pick = { cat: "全部", scene: null, all: false };
 const match = (s, cat = pick.cat, scene = pick.scene) => (cat === "全部" || s.category.includes(cat)) && (!scene || s.scenes.includes(scene));
@@ -92,129 +118,107 @@ const match = (s, cat = pick.cat, scene = pick.scene) => (cat === "全部" || s.
 function buildServices() {
   $("#cats").innerHTML = CATEGORIES.map((c) => `<button type="button" data-v="${c}">${c}<small>${SERVICES.filter((s) => match(s, c, null)).length}</small></button>`).join("");
   $("#scenes").innerHTML = SCENES.map((c) => `<button type="button" data-v="${c}">${c}</button>`).join("");
-  $("#cats").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; pick.cat = b.dataset.v; if (!SERVICES.some((s) => match(s))) pick.scene = null; pick.all = false; renderServices(); });
-  $("#scenes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; pick.scene = pick.scene === b.dataset.v ? null : b.dataset.v; pick.all = false; renderServices(); });
+  $("#cats").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; pick.cat = b.dataset.v; if (!SERVICES.some((s) => match(s))) pick.scene = null; pick.all = false; shuffle(renderServices); });
+  $("#scenes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; pick.scene = pick.scene === b.dataset.v ? null : b.dataset.v; pick.all = false; shuffle(renderServices); });
   $("#more").addEventListener("click", () => { const i = $$(".tile").length; pick.all = true; renderServices(); $$(".tile")[i]?.focus({ preventScroll: true }); });
   $("#tiles").addEventListener("click", (e) => { const b = e.target.closest(".tile"); if (b) openModal(SERVICES[b.dataset.i], b); });
-  matchMedia("(max-width:767px)").addEventListener("change", renderServices);
+  small.addEventListener("change", renderServices);
   renderServices();
 }
 
 function renderServices() {
   $$("#cats button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === pick.cat));
   $$("#scenes button").forEach((b) => { b.setAttribute("aria-pressed", b.dataset.v === pick.scene); b.disabled = !SERVICES.some((s) => match(s, pick.cat, b.dataset.v)); });
-  const list = SERVICES.filter((s) => match(s));
-  const LIMIT = 10, wide = pick.cat === "全部" && !pick.scene, cut = isMobile() && !pick.all && list.length > LIMIT + 2;
-  $("#tiles").innerHTML = (cut ? list.slice(0, LIMIT) : list).map((s) => `
-    <li${wide && s.big ? ' class="big-t"' : ""}><button class="tile" type="button" data-i="${SERVICES.indexOf(s)}" aria-haspopup="dialog">
-      <span class="pic" data-p="${s.preview ? s.image : ""}">${s.seasonal ? '<span class="season">季節推薦</span>' : ""}<img src="${productSrc(s)}" width="880" height="660" loading="lazy" decoding="async" alt=""></span>
-      <span class="t-n">${icon(s.icon)}${esc(s.name)}</span>
-      <span class="t-d">${esc(s.description)}</span>
-      <span class="t-u">適合：${esc(s.suitable)}</span>
+  const all = SERVICES.filter((s) => match(s)), LIMIT = 10, wide = pick.cat === "全部" && !pick.scene, cut = small.matches && !pick.all && all.length > LIMIT + 2;
+  $("#tiles").innerHTML = (cut ? all.slice(0, LIMIT) : all).map((s) => `
+    <li${wide && s.big ? ' class="big-t"' : ""} data-k="${s.image}"><button class="tile" type="button" data-i="${SERVICES.indexOf(s)}" aria-haspopup="dialog">
+      <span class="pic">${s.seasonal ? '<span class="season">季節推薦</span>' : ""}${shot(s, wide && s.big ? "(max-width:767px) 92vw, 640px" : "(max-width:767px) 45vw, (max-width:1040px) 30vw, 310px", ' loading="lazy" decoding="async"')}</span>
+      <span class="t-n">${esc(s.name)}</span>
+      <span class="t-d">${phrases(esc(SERVICE_MORE[s.image]?.ideas[0] || s.description))}</span>
     </button></li>`).join("");
   $("#more").hidden = !cut;
-  $("#more").textContent = `再看其他 ${list.length - LIMIT} 項`;
-  $("#count").textContent = `目前顯示 ${list.length} 項服務`;
-  watchPreviews();
+  $("#more").textContent = `再看其他 ${all.length - LIMIT} 項`;
+  $("#count").textContent = `目前顯示 ${all.length} 項服務`;
+}
+
+// 層架大圖上可以點的商品（位置在 js/shelf.js）
+function buildShelf() {
+  const box = $("#hots"), map = window.SHELF; if (!map) return;
+  const draw = () => { box.innerHTML = (small.matches ? map.mobile : map.desktop).map((h) => { const s = byKey(h.key); return s ? `<button type="button" class="hot" data-k="${h.key}" aria-haspopup="dialog" aria-label="${esc(s.name)}" style="left:${h.x * 100}%;top:${h.y * 100}%;width:${h.w * 100}%;height:${h.h * 100}%"><span>${esc(shortName(s))}</span></button>` : ""; }).join(""); };
+  draw(); small.addEventListener("change", draw);
+  box.addEventListener("click", (e) => { const b = e.target.closest(".hot"); if (b) openModal(byKey(b.dataset.k), b); });
+}
+
+/* ---------- 換畫面時的銜接（瀏覽器不支援，或設定減少動態效果，就直接換） ---------- */
+
+const touch = matchMedia("(pointer:coarse),(max-width:767px)");   // 手機、平板：動態從簡，捲動才會順
+const canMorph = () => "startViewTransition" in document && !calm.matches && !touch.matches && !document.hidden;
+const tag = (els, on) => els.forEach((e) => { e.style.viewTransitionName = on ? "k-" + e.dataset.k : ""; });
+// 篩選：留下來的商品滑到新位置
+function shuffle(change) {
+  if (!canMorph()) return change();
+  tag($$("#tiles li"), true);
+  document.startViewTransition(() => { change(); tag($$("#tiles li"), true); }).finished.finally(() => tag($$("#tiles li"), false));
+}
+// 打開商品：清單上的圖直接放大成彈窗裡的圖
+function grow(from, change) {
+  const r = from?.getBoundingClientRect();
+  if (!r?.width || r.bottom < 0 || r.top > innerHeight || !canMorph()) return change();
+  from.style.viewTransitionName = "shot";
+  document.startViewTransition(() => { from.style.viewTransitionName = ""; change(); $("#mImg img").style.viewTransitionName = "shot"; }).finished.finally(() => { const i = $("#mImg img"); if (i) i.style.viewTransitionName = ""; });
 }
 
 /* ---------- 商品彈窗 ---------- */
 
 let modalFrom = null;
-function openModal(s, from) {
-  const m = $("#modal"); modalFrom = from;
+function openModal(s, from) { grow(from && $("img", from), () => fillModal(s, from)); }
+function fillModal(s, from) {
+  const m = $("#modal"), x = SERVICE_MORE[s.image] || { ideas: [], tip: "", pair: [] };
+  if (from) modalFrom = from;
   $("#mName").textContent = s.name;
   $("#mDesc").textContent = s.description;
-  $("#mFit").textContent = s.suitable;
-  const li = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
-  $("#mPrep").innerHTML = li(s.prepare);
-  $("#mConf").innerHTML = li(s.confirm);
-  $("#mAsk").href = productLink(s.name);
-  $("#mImg").innerHTML = `<img src="${productSrc(s)}" width="880" height="660" alt="${esc(s.name)}示意圖">`;
-  if (PHOTOS.length && s.preview) drawPreview(s.image, $("#mImg"));
-  m.showModal();
+  $("#mIdea").innerHTML = list(x.ideas);
+  $("#mTip").textContent = x.tip;
+  $("#mPrep").innerHTML = list(s.prepare);
+  $("#mConf").innerHTML = list(s.confirm);
+  $("#mPair").innerHTML = x.pair.map(byKey).filter(Boolean).map((p) => `<button type="button" data-k="${p.image}">${shot(p, "84px")}${esc(shortName(p))}</button>`).join("");
+  // 洗照片走上傳頁，其他商品先問 LINE
+  const wash = s.image === "photo"; $("#mUp").hidden = !wash; $("#mAsk").classList.toggle("red", !wash); $("#mAsk").classList.toggle("line", wash);
+  wireAsk($("#mAsk"), `您好，我在官網看到【${s.name}】客製服務，想詢問尺寸與報價，謝謝！`);
+  $("#mImg").innerHTML = `<img src="${productSrc(s, true)}" width="1400" height="1050" alt="${esc(s.name)}示意圖">`;
+  if (!m.open) m.showModal();
   $(".m-in").scrollTop = 0; $(".m-body").scrollTop = 0;
 }
 function buildModal() {
   const m = $("#modal");
   $(".m-x").addEventListener("click", () => m.close());
-  m.addEventListener("click", (e) => { if (e.target === m) m.close(); });
+  m.addEventListener("click", (e) => { if (e.target === m) m.close(); const b = e.target.closest("#mPair button"); if (b) { openModal(byKey(b.dataset.k)); $("#mName").focus({ preventScroll: true }); } });
   m.addEventListener("close", () => { if (modalFrom?.isConnected) modalFrom.focus({ preventScroll: true }); });
 }
 
-/* ---------- 放進客人的照片（只在瀏覽器裡處理，不會送出） ---------- */
+/* ---------- 場合 ---------- */
 
-const PHOTOS = [];
-const PREVIEW = { data: {}, wait: {}, add(k, v) { this.data[k] = v; this.wait[k]?.(v); } };
-window.PREVIEW = PREVIEW;
-
-const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-const engine = () => (engine.p ||= loadScript("js/preview.js"));
-function previewData(k) {
-  if (PREVIEW.data[k]) return Promise.resolve(PREVIEW.data[k]);
-  return (previewData[k] ||= new Promise((ok, no) => { PREVIEW.wait[k] = ok; loadScript(`js/preview/${k}.js`).catch(no); }));
+function buildOccasions() {
+  const box = $("#occLines"), SAG = 26; let cur = 0, go;
+  const when = (o) => (o.when || "").match(/(\d+)\/(\d+)（/g)?.[0].slice(0, -1) || (o.when ? "6 月" : "");
+  const draw = () => {
+    const rows = small.matches ? [10] : mid.matches ? [5, 5] : [4, 3, 3]; let n = 0;
+    box.innerHTML = rows.map((c) => `<div class="row"><svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 ${SAG * 2} 100 0"/><path d="M0 0Q50 ${SAG * 2} 100 0"/></svg>${OCCASIONS.slice(n, n += c).map((o, i) => { const k = OCCASIONS.indexOf(o), x = (i + .5) / c; return `<button type="button" role="tab" class="pr" aria-controls="occPanel" aria-selected="${k === cur}" tabindex="${k === cur ? 0 : -1}" style="--dy:${(4 * SAG * x * (1 - x)).toFixed(1)}px;--r:${[-1.6, 1.1, -.6, 1.8, -1.2, .8, -2, 1.4, -.9, 1.7][k]}deg;--peg:url(${new URL(`images/mark/peg${k % 3 + 1}.webp`, location.href).href})"><img src="images/occ/${o.id}.webp" width="600" height="400" loading="lazy" decoding="async" alt=""><b>${o.name}<small>${when(o)}</small></b></button>`; }).join("")}</div>`).join("");
+  };
+  const show = (i) => {
+    cur = i; const o = OCCASIONS[i];
+    $("#occPanel").setAttribute("aria-label", o.name);
+    $("#occPanel").innerHTML = `<div class="occ-s"><div><div class="h"><h3>${o.name}</h3>${o.when ? `<p class="w">${esc(o.when)}</p>` : ""}</div><p class="l">${esc(o.lead)}</p>
+      <div class="picks">${o.picks.map((p) => { const s = byKey(p.key); return `<button type="button" data-k="${p.key}" aria-haspopup="dialog"><span>${shot(s, "96px", ' loading="lazy"')}</span><div><b>${esc(shortName(s))}</b><i>${esc(p.why)}</i></div></button>`; }).join("")}</div></div>
+      <div><p class="hint"><b>選哪張照片</b>${esc(o.photoHint)}</p><p class="say">${esc(o.ask)}</p><a class="btn red wide" href="#">${ico("line")}${onPhone ? "用 LINE 傳這句話" : "複製這句話，開啟 LINE"}</a></div></div>`;
+    wireAsk($("#occPanel .btn"), o.ask);
+  };
+  draw(); go = tabs(box, OCCASIONS, show);
+  for (const m of [small, mid]) m.addEventListener("change", () => { draw(); go(cur); });
+  $("#occPanel").addEventListener("click", (e) => { const b = e.target.closest(".picks button"); if (b) openModal(byKey(b.dataset.k), b); });
 }
 
-async function readPhoto(file) {
-  let bmp;
-  try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
-  catch {
-    const url = URL.createObjectURL(file);
-    try { bmp = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; }); } finally { setTimeout(() => URL.revokeObjectURL(url), 4000); }
-  }
-  const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h));
-  const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
-  return { canvas: c, w, h, url: c.toDataURL("image/jpeg", 0.86) };
-}
-
-async function addPhotos(files) {
-  const msg = $("#tryMsg"), list = [...files].slice(0, 6);
-  if (!list.length) return;
-  msg.textContent = "正在讀取照片…";
-  const got = await Promise.allSettled(list.map(readPhoto));
-  const ok = got.filter((r) => r.status === "fulfilled").map((r) => r.value), bad = got.length - ok.length;
-  if (ok.length) { PHOTOS.length = 0; PHOTOS.push(...ok); }
-  msg.textContent = [files.length > 6 ? "最多放 6 張，已使用前 6 張。" : "", bad ? `有 ${bad} 張打不開，請改用 JPG 或 PNG。` : "", ok.length ? "已放進下方商品，客廳牆上的照片也換好了。" : ""].join("");
-  refreshPhotos();
-}
-
-function refreshPhotos() {
-  $("#thumbs").innerHTML = PHOTOS.map((p, i) => `<li role="img" aria-label="第 ${i + 1} 張照片" style="background-image:url(${p.url})"></li>`).join("");
-  $("#pickText").textContent = PHOTOS.length ? "更換照片" : "選擇照片";
-  $("#clearPick").hidden = !PHOTOS.length;
-  $$(".pic canvas").forEach((c) => c.remove());
-  $$(".pic img").forEach((i) => { i.style.opacity = ""; });
-  watchPreviews();
-  renderWall(); renderSize();
-  window.STORY?.set(PHOTOS);
-}
-
-let io;
-function watchPreviews() {
-  io?.disconnect();
-  if (!PHOTOS.length) return;
-  io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); drawPreview(e.target.dataset.p, e.target); } }), { rootMargin: "300px" });
-  $$(".pic").forEach((p) => { if (p.dataset.p) io.observe(p); });
-}
-async function drawPreview(k, box) {
-  try {
-    const [d] = await Promise.all([previewData(k), engine()]);
-    const c = await window.composePreview(k, d, PHOTOS);
-    if (!c || !box.isConnected || !PHOTOS.length) return;
-    $("canvas", box)?.remove();
-    c.setAttribute("aria-hidden", "true"); box.append(c);
-    const i = $("img", box); if (i) i.style.opacity = 0;
-  } catch (e) { console.warn("preview", k, e); }
-}
-function buildPicker() {
-  const on = (input) => input.addEventListener("change", () => { addPhotos(input.files); input.value = ""; });
-  on($("#pick"));
-  $("#clearPick").addEventListener("click", () => { PHOTOS.length = 0; $("#tryMsg").textContent = ""; refreshPhotos(); $("#pick").focus(); });
-  $("#sizeInfo").addEventListener("change", (e) => { if (e.target.type === "file") { addPhotos(e.target.files); } });
-}
-
-/* ---------- 證件照指南 ---------- */
+/* ---------- 證件照：相片放在鋼尺旁邊，1 公分就是尺上的 1 公分 ---------- */
 
 // 人像圖中，頭頂與下巴的位置（比例）與中心線；沒有放人像時，畫簡單的人形輪廓
 const FIG = CONFIG.idFigure.src
@@ -222,107 +226,115 @@ const FIG = CONFIG.idFigure.src
   : { src: "", w: 1000, h: 1250, top: 0.092, chin: 0.572, cx: 0.5 };
 const figure = () => FIG.src
   ? `<image href="${FIG.src}" width="${FIG.w}" height="${FIG.h}"/>`
-  : `<path d="M-160 2400V1080C-120 900 180 868 330 800C382 776 398 742 398 690V560H602V690C602 742 618 776 670 800C820 868 1120 900 1160 1080V2400Z" fill="#a9beb1"/><path d="M500 115C650 115 734 236 728 400C722 566 622 715 500 715C378 715 278 566 272 400C266 236 350 115 500 115Z" fill="#d6e1d8"/>`;
+  : `<path d="M398 560H602V800L500 900L398 800Z" fill="#cdb196"/><path d="M-160 2400V1080C-120 900 180 868 330 800L398 768L500 880L602 768L670 800C820 868 1120 900 1160 1080V2400Z" fill="#8c7360"/><path d="M282 395C236 372 232 520 290 520ZM718 395C764 372 768 520 710 520Z" fill="#d3b89e"/><path d="M500 140C640 140 728 236 722 400C716 566 622 715 500 715C378 715 284 566 278 400C272 236 360 140 500 140Z" fill="#e2ccb6"/><path d="M270 420C222 236 336 115 500 115C664 115 778 236 730 420C726 344 696 296 652 262C566 306 424 300 356 268C306 304 274 344 270 420Z" fill="#5b4536"/>`;
 
-function idDrawing(frames, display) {
-  // display：圖實際顯示的寬度。用它換算字級，兩張並排時文字才不會變太小。
-  const U = 62, n = frames.length, inner = frames.reduce((a, f) => a + f.w * U, 0), H = Math.max(...frames.map((f) => f.h)) * U;
-  const g0 = frames[0].headMin ? 82 : 56, r0 = frames[n - 1].headMin ? 40 : 12;
-  const k = Math.max(0.72, inner / (display - 38 - r0 - g0 * (n - 1))), gap = g0 * k, padT = 28 * k, padL = 38 * k, padB = 42 * k, padR = r0 * k;
-  const total = inner + gap * (n - 1) + padL + padR, fs = 14 * k, line = 'stroke="#5b7067" fill="none"';
-  let x = padL, out = "";
-  for (const f of frames) {
-    const w = f.w * U, h = f.h * U, y = padT + (H - h), mid = x + w / 2;
-    const head = f.headMin ? (f.headMin + f.headMax) / 2 : f.h * 0.66;
-    const px = ((FIG.chin - FIG.top) * FIG.h) / head;           // 每公分在人像圖裡是幾像素
-    const cw = f.w * px, ch = f.h * px, above = (f.h - head) * 0.44;
-    const cy = FIG.top * FIG.h - above * px, y1 = y + above * U, y2 = y1 + head * U, b = padT + H + 12 * k, l = x - 12 * k;
-    out += `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${FIG.cx * FIG.w - cw / 2} ${cy} ${cw} ${ch}" preserveAspectRatio="xMidYMid slice"><rect x="${-FIG.w}" y="${-FIG.h}" width="${FIG.w * 3}" height="${FIG.h * 3}" fill="#fff"/>${figure()}</svg><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#8ba396" stroke-width="${k}"/>
-      <path d="M${x} ${b - 4 * k}v${8 * k}M${x + w} ${b - 4 * k}v${8 * k}M${x} ${b}h${w}M${l - 4 * k} ${y}h${8 * k}M${l - 4 * k} ${y + h}h${8 * k}M${l} ${y}v${h}" ${line} stroke-width="${k}"/>
-      <text x="${mid}" y="${b + 20 * k}" text-anchor="middle" font-size="${fs}" fill="#17382f">${f.w} cm</text>
-      <text x="${l - 10 * k}" y="${y + h / 2}" text-anchor="middle" font-size="${fs}" fill="#17382f" transform="rotate(-90 ${l - 10 * k} ${y + h / 2})">${f.h} cm</text>
-      <text x="${mid}" y="${y - 9 * k}" text-anchor="middle" font-size="${fs * 0.95}" fill="#52665d">${f.label}</text>`;
-    if (f.headMin) out += `<path d="M${x} ${y1}H${x + w + 11 * k}M${x} ${y2}H${x + w + 11 * k}" stroke="#a5731d" stroke-width="${k}" stroke-dasharray="${4 * k} ${4 * k}" fill="none"/>
-      <path d="M${x + w + 8 * k} ${y1}V${y2}" stroke="#a5731d" stroke-width="${k}"/><text x="${x + w + 20 * k}" y="${(y1 + y2) / 2}" text-anchor="middle" font-size="${fs}" font-weight="500" fill="#85590f" transform="rotate(90 ${x + w + 20 * k} ${(y1 + y2) / 2})" dominant-baseline="middle">${f.headMin}–${f.headMax} cm</text>`;
-    x += w + gap;
-  }
-  return `<svg viewBox="0 0 ${total} ${H + padT + padB}" role="img" aria-label="${frames.map((f) => `${f.label} ${f.w} × ${f.h} 公分`).join("；")}">${out}</svg>`;
+function idDrawing(g) {
+  const f = g.frames[0], U = 100, W = 5.1 * U, H = 5.1 * U, w = (f ? f.w : 3.5) * U, h = (f ? f.h : 4.5) * U;
+  const X0 = f ? 0 : (W - w) / 2, Y0 = H - h, head = f?.headMin ? (f.headMin + f.headMax) / 2 : h / U * 0.66;
+  const px = ((FIG.chin - FIG.top) * FIG.h) / head, cw = w / U * px, ch = h / U * px, above = (h / U - head) * 0.44, cy = FIG.top * FIG.h - above * px, y1 = Y0 + above * U, y2 = y1 + head * U;
+  const tick = (v) => { let s = ""; for (let i = 0; i <= 55; i++) { const p = i * U / 10, l = i % 10 === 0 ? 30 : i % 5 === 0 ? 21 : 13; s += v ? `M-8 ${H - p}h-${l}` : `M${p} ${H + 8}v${l}`; } return s; };
+  const nums = [1, 2, 3, 4, 5].map((n) => `<text x="${n * U}" y="${H + 60}" text-anchor="middle">${n}</text><text x="-48" y="${H - n * U + 7}" text-anchor="middle">${n}</text>`).join("");
+  const label = f ? `${f.label}，寬 ${f.w}、高 ${f.h} 公分` : `${g.title}，${g.size}`;
+  return `<svg viewBox="${f ? -92 : -46} ${f ? -36 : -20} ${W + (f ? 262 : 92)} ${H + (f ? 128 : 60)}" role="img" aria-label="${esc(label)}">
+    <defs><linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efece6"/><stop offset=".45" stop-color="#d3cdc3"/><stop offset="1" stop-color="#e8e4dc"/></linearGradient><filter id="sh" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="5" dy="9" stdDeviation="7" flood-color="#5a3418" flood-opacity=".34"/></filter></defs>
+    <rect x="-400" y="-400" width="1600" height="1600" fill="#e7d6bf"/>
+    ${f ? `<g filter="url(#sh)"><path d="M-78 -26H-2V${H + 2}H${W + 58}V${H + 78}H-78Z" fill="url(#st)"/></g><path d="${tick(1)}${tick(0)}" stroke="#4b3a2e" stroke-width="1.6"/><g font-family="Noto Sans TC,sans-serif" font-size="21" font-weight="500" fill="#3b2b20">${nums}</g>` : ""}
+    <g filter="url(#sh)"><rect x="${X0}" y="${Y0}" width="${w}" height="${h}" fill="#fff"/></g>
+    <svg x="${X0}" y="${Y0}" width="${w}" height="${h}" viewBox="${FIG.cx * FIG.w - cw / 2} ${cy} ${cw} ${ch}" preserveAspectRatio="xMidYMid slice"><rect x="${-FIG.w}" y="${-FIG.h}" width="${FIG.w * 3}" height="${FIG.h * 3}" fill="#fff"/>${figure()}</svg>
+    ${f?.headMin ? `<g stroke="#bf3b1d" stroke-width="3" stroke-dasharray="11 8" fill="none"><path d="M${X0 - 2} ${y1}H${w + 30}M${X0 - 2} ${y2}H${w + 30}"/></g><path d="M${w + 22} ${y1 + 3}V${y2 - 3}" stroke="#bf3b1d" stroke-width="3"/><g font-family="Iansui,Noto Sans TC,sans-serif" fill="#bf3b1d"><text x="${w + 36}" y="${(y1 + y2) / 2 - 6}" font-size="26">頭頂到下巴</text><text x="${w + 36}" y="${(y1 + y2) / 2 + 28}" font-size="30">${f.headMin}–${f.headMax} cm</text></g>` : ""}
+    ${f ? "" : `<text x="${W / 2}" y="${Y0 + h - 40}" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="64" fill="#fffdf8">${esc(g.size.slice(0, 3))}</text>`}</svg>`;
 }
 
 function buildId() {
-  const tabs = $("#idTabs");
-  let cur = 0;
-  tabs.innerHTML = ID_GUIDE.map((g, i) => `<button type="button" role="tab" id="idt${i}" aria-controls="idPanel">${g.tab}</button>`).join("");
-  const show = (i, focus) => {
-    cur = i;
-    const g = ID_GUIDE[i], li = (a) => `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
-    $$("button", tabs).forEach((b, j) => { b.setAttribute("aria-selected", i === j); b.tabIndex = i === j ? 0 : -1; if (i === j && focus) { b.focus(); b.scrollIntoView({ block: "nearest", inline: "center" }); } });
+  $("#idTabs").innerHTML = ID_GUIDE.map((g, i) => `<button type="button" role="tab" id="idt${i}" aria-controls="idPanel">${g.tab}</button>`).join("");
+  tabs($("#idTabs"), ID_GUIDE, (i) => {
+    const g = ID_GUIDE[i], d = g.checked.split("-").map(Number);
     $("#idPanel").setAttribute("aria-labelledby", "idt" + i);
-    $("#idPanel").innerHTML = `<div class="idd"></div>
-      <div class="idt"><h3>${g.title}</h3><dl><dt>標準尺寸</dt><dd>${esc(g.size)}</dd><dt>背景要求</dt><dd>${esc(g.background)}</dd><dt>容易重拍</dt><dd>${li(g.mistakes)}</dd><dt>拍攝提醒</dt><dd>${li(g.tips)}</dd></dl>
-      <p class="fine">${ID_NOTICE}${g.source.length ? `<br>官方說明：${g.source.map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${s.text}</a>`).join("")}` : ""}</p></div>`;
-    draw();
-  };
-  const draw = () => { const box = $("#idPanel .idd"), cs = getComputedStyle(box); box.innerHTML = idDrawing(ID_GUIDE[cur].frames, box.clientWidth - parseFloat(cs.paddingLeft) * 2); };
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 160); });
-  tabs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show($$("button", tabs).indexOf(b)); });
-  tabs.addEventListener("keydown", (e) => {
-    const n = ID_GUIDE.length, i = $$("button", tabs).findIndex((b) => b.getAttribute("aria-selected") === "true");
-    const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
-    if (to != null) { e.preventDefault(); show(to, true); }
+    $("#idPanel").innerHTML = `<div class="idd">${idDrawing(g)}<p class="n">${g.frameNote ? esc(g.frameNote) : "人形為示意，尺寸依實際比例畫。"}</p><h4>拍攝提醒</h4><ul>${list(g.tips)}</ul></div>
+      <div class="idt"><h3>${esc(g.title)}</h3><dl><div><dt>尺寸</dt><dd>${esc(g.size)}</dd></div><div><dt>背景</dt><dd>${esc(g.background)}</dd></div><div><dt>容易退件</dt><dd><ul class="no">${list(g.mistakes)}</ul></dd></div></dl>
+      <p class="fine">${ID_NOTICE}<br>${d[0]} 年 ${d[1]} 月 ${d[2]} 日查證：${sources(g.source)}</p></div>`;
   });
-  show(0);
 }
 
 /* ---------- 尺寸比例牆 ---------- */
 
-// 客廳照片涵蓋 280 × 175 公分的牆面；[左, 上] 是每張在牆上的位置（公分，從左上角算起）
-const ROOM = [280, 175], WALL = { "c2": [32, 10], "c1": [99, 10], "a4": [99, 49], "4x6": [32, 59], "3x5": [55, 59] };
+// 客廳照片涵蓋的牆面（公分），和每張照片在牆上的位置（公分，從左上角算起）
+const ROOM = window.ROOM_MAP || { w: 278, h: 188, at: { "c2": [102, 32], "c1": [171, 32], "a4": [171, 75], "4x6": [141, 85], "3x5": [120, 85] } };
 let sizeId = "4x6";
 const sizeOf = () => SIZES.find((s) => s.id === sizeId);
-const srcOf = (s) => { const i = SIZES.indexOf(s); return PHOTOS.length ? PHOTOS[i % PHOTOS.length] : { url: `images/samples/${s.photo}.jpg`, w: 1500, h: 1000, sample: true }; };
 
 function renderWall() {
-  const wall = $("#wall"), order = ["c2", "c1", "a4", "4x6", "3x5"];
+  const wall = $("#wall");
   if (!wall.children.length) {
-    wall.innerHTML = order.map((id) => {
-      const s = SIZES.find((x) => x.id === id), [x, y] = WALL[id], [w, h] = s.cm;
-      return `<button type="button" class="print${s.canvas ? " cv" : ""}" data-id="${id}" aria-label="${s.name}，${s.label}" style="--x:${x / ROOM[0] * 100}%;--y:${y / ROOM[1] * 100}%;--w:${w / ROOM[0] * 100}%;--a:${w}/${h};--bd:${s.canvas ? 0 : "4.5%"};--ls:${ROOM[0] / w * 100}% ${ROOM[1] / h * 100}%;--lp:${x / (ROOM[0] - w) * 100}% ${y / (ROOM[1] - h) * 100}%"><i><u></u></i><span>${s.name.replace("無框畫 ", "")}</span></button>`;
+    wall.innerHTML = ["c2", "c1", "a4", "4x6", "3x5"].map((id) => {
+      const s = SIZES.find((x) => x.id === id), [x, y] = ROOM.at[id], [w, h] = s.cm;
+      return `<button type="button" class="print${s.canvas ? " cv" : ""}" data-id="${id}" aria-label="${s.name}，${s.label}" style="--x:${x / ROOM.w * 100}%;--y:${y / ROOM.h * 100}%;--w:${w / ROOM.w * 100}%;--a:${w}/${h};--bd:${s.canvas ? 0 : "4.5%"}"><i><u></u></i><span>${s.name.replace("無框畫 ", "")}</span></button>`;
     }).join("");
     wall.addEventListener("click", (e) => { const b = e.target.closest(".print"); if (b) { sizeId = b.dataset.id; renderWall(); renderSize(); } });
   }
-  $$(".print", wall).forEach((b) => { b.setAttribute("aria-pressed", b.dataset.id === sizeId); $("i", b).style.setProperty("--img", `url(${new URL(srcOf(SIZES.find((s) => s.id === b.dataset.id)).url, location.href).href})`); });
+  $$(".print", wall).forEach((b) => { b.setAttribute("aria-pressed", b.dataset.id === sizeId); $("i", b).style.setProperty("--img", `url(${new URL(`images/sizes/${b.dataset.id}${small.matches ? "-s" : ""}.webp`, location.href).href})`); });
+}
+
+// 一張照片填滿一張相紙會裁掉哪裡。a＝照片寬÷高，p＝相紙寬÷高（都橫放）
+function cropView(a, p, src) {
+  const all = 1 - Math.min(a, p) / Math.max(a, p), e = (all / 2) * 100, none = all < .015, tall = a < p;
+  const bar = tall ? [`inset:0 0 auto;height:${e}%`, `inset:auto 0 0;height:${e}%`] : [`inset:0 auto 0 0;width:${e}%`, `inset:0 0 0 auto;width:${e}%`];
+  const line = tall ? ["left:0;width:100%;height:12px;top:calc(" + e + "% - 6px)", "left:0;width:100%;height:12px;bottom:calc(" + e + "% - 6px)"] : ["top:0;height:100%;width:12px;left:calc(" + e + "% - 6px)", "top:0;height:100%;width:12px;right:calc(" + e + "% - 6px)"];
+  return { cut: Math.round(all * 100), none, side: tall ? "上下" : "左右", html: `<div class="ph0" style="--a:${a}"><img src="${src}" width="${Math.round(520 * a)}" height="520" loading="lazy" alt="">${none ? "" : bar.map((x) => `<i class="cut" style="${x}"></i>`).join("") + line.map((x) => `<i class="cl${tall ? "" : " v"}" style="${x}"></i>`).join("")}</div>` };
 }
 
 function renderSize() {
-  const s = sizeOf(), p = srcOf(s), portrait = p.h > p.w;
-  const [L, S] = s.cm, tw = portrait ? S : L, th = portrait ? L : S;            // 照片直的，就用直的紙
-  const k = Math.min(p.w / tw, p.h / th), cw = (tw * k) / p.w, ch = (th * k) / p.h; // 會被印出來的範圍
-  const cut = Math.round((1 - cw * ch) * 100), ppi = Math.round(k * 2.54);
-  const grade = ppi >= 240 ? "細節清楚。" : ppi >= 150 ? "一般觀看距離可以接受。" : "可能看得出顆粒，建議先請門市看過檔案。";
-  const l = ((1 - cw) / 2) * 100, t = ((1 - ch) / 2) * 100;
+  const s = sizeOf(), p = s.cm[0] / s.cm[1], wash = s.id === "3x5" || s.id === "4x6";
+  const fig = [["手機照片 4:3", 4 / 3, "43"], ["相機照片 3:2", 3 / 2, "32"]].map(([n, a, f]) => {
+    const v = cropView(a, p, `images/crop/${f}.webp`);
+    return `<figure>${v.html}<figcaption><b>${n}</b>${v.none ? "整張都會印出來" : `${v.side}各裁一點，共少 ${v.cut}%`}</figcaption></figure>`;
+  }).join("");
   $("#sizeInfo").innerHTML = `<div>
-    <div><h3>${s.name}</h3><p class="cm">${s.label}</p>
-    <ul>${s.fit.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="n">${esc(s.note)}</p></div>
-    <div class="c2">
-      <div class="crop"><img src="${p.url}" alt=""><b style="left:${l}%;top:${t}%;width:${cw * 100}%;height:${ch * 100}%"><img src="${p.url}" alt="" style="width:${100 / cw}%;left:${-l / cw}%;top:${-t / ch}%"></b></div>
-      <p class="q">${cut < 2 ? "比例幾乎相同，整張都會印出來。" : `框線內會印出來，大約裁掉 <b>${cut}%</b>。`}${p.sample ? "" : `<br>您的照片 <b>${p.w} × ${p.h}</b>，印成這個尺寸約 <b>${ppi} ppi</b>，${grade}`}</p>
-      <label class="btn btn-line btn-s"><input type="file" accept="image/*" multiple aria-label="用自己的照片試看尺寸">${p.sample ? "用自己的照片試看" : "換一批照片"}</label>
-      <p class="fine">${p.sample ? "照片只在這台裝置上預覽，不會上傳。" : "清晰度是依像素換算的參考值，實際以門市確認為準。"}</p>
-    </div></div>`;
+    <div><h3>${s.name}</h3><p class="cm">${s.label}</p><ul>${list(s.fit)}</ul><p class="n">${esc(s.note)}</p></div>
+    <div class="c2"><h4>填滿這張紙，會裁掉哪裡</h4><div class="cf">${fig}</div>
+      <p class="fine">畫斜線的地方不會印出來。想保留整張，可以請門市留白邊。</p>
+      ${wash ? `<a class="btn red" href="${esc(uploadUrl())}" target="_blank" rel="noopener">${ico("upload")}上傳照片，洗 ${s.name}</a>` : `<a class="btn line" id="sizeAsk" href="#">${ico("line")}LINE 詢價</a>`}</div></div>`;
+  if (!wash) wireAsk($("#sizeAsk"), `您好，我想詢問【${s.name}】的報價，謝謝！`);
+}
+
+/* ---------- 洗照片教學 ---------- */
+
+function buildGuide() {
+  $("#sendTabs").innerHTML = GUIDE.send.map((g, i) => `<button type="button" role="tab" id="gst${i}" aria-controls="sendPanel">${g.title}</button>`).join("");
+  tabs($("#sendTabs"), GUIDE.send, (i) => {
+    const g = GUIDE.send[i]; $("#sendPanel").setAttribute("aria-labelledby", "gst" + i);
+    $("#sendPanel").innerHTML = `<ol>${g.steps.map((s, n) => `<li><b>${n + 1}</b><span>${esc(s)}</span></li>`).join("")}</ol><p class="fine">說明出處：${sources([g.source])}</p>`;
+  });
+
+  // 洗成 4×6 會裁掉哪裡
+  $("#strip").innerHTML = [["43", 4 / 3, "手機 4:3"], ["32", 3 / 2, "相機 3:2"], ["169", 16 / 9, "寬螢幕 16:9"], ["11", 1, "正方形 1:1"]].map(([f, a, name]) => {
+    const v = cropView(a, 1.5, `images/crop/${f}.webp`), g = GUIDE.ratio.find((r) => r.from === name && r.to === "4×6");
+    return `<li style="--a:${a}">${v.html}<b>${name}　<em>${g.cutPercent ? `少 ${Math.round(g.cutPercent)}%` : "整張都在"}</em></b><p>${esc(g.note)}</p></li>`;
+  }).join("");
+
+  // 各尺寸需要的像素與裁切
+  const loss = (r, [w, h]) => { const p = w / h, n = Math.round((1 - Math.min(r, p) / Math.max(r, p)) * 100); return n < 2 ? "不用裁" : `約 ${n}%`; };
+  $("#pxTable").innerHTML = `<caption class="sr">各尺寸需要的像素與裁切比例</caption><thead><tr><th scope="col">洗成</th><th scope="col">公分</th><th scope="col">要清楚，像素至少</th><th scope="col">手機 4:3 會裁掉</th><th scope="col">相機 3:2 會裁掉</th><th scope="col">怎麼看</th></tr></thead><tbody>${GUIDE.pixels.map((p) => `<tr><th scope="row">${p.size}</th><td>${p.cm[1]} × ${p.cm[0]}</td><td data-l="像素至少"><b>${p.px300.join(" × ")}</b></td><td data-l="手機 4:3 裁掉">${loss(4 / 3, p.cm)}</td><td data-l="相機 3:2 裁掉">${loss(3 / 2, p.cm)}</td><td>${esc(p.note)}</td></tr>`).join("")}</tbody>`;
+
+  // 六個拍照習慣：mk 是蠟筆記號的位置（%）
+  const mk = [[], [["arrow", 57, 17, 34, 17, "scaleX(1)"]], [], [["line", 2, 3.5, 96, 5], ["line", 2, 91.5, 96, 5]], [["ring", 30, -3, 40, 106]], []];
+  const alt = ["左半張霧霧的，右半張清楚", "貓面向窗戶，臉是亮的", "左半張放大後糊掉，右半張清楚", "狗的四周留了空間，紅線是會被裁掉的位置", "連拍三張，圈起清楚的那一張", "左半張濾鏡太暗，右半張是原本的顏色"];
+  $("#tips").innerHTML = GUIDE.shoot.map((t, i) => `<li><div class="fr"><img src="images/tips/${i + 1}.webp" srcset="images/tips/${i + 1}-s.webp 500w, images/tips/${i + 1}.webp 840w" sizes="(max-width:767px) 40vw, 840px" width="840" height="630" loading="lazy" decoding="async" alt="${alt[i]}">${mk[i].map(([n, x, y, w, h]) => `<i class="mk" style="background-image:url(images/mark/${n}.webp);left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`).join("")}</div><b>${esc(t.title)}</b><p>${esc(t.text)}</p></li>`).join("");
+  $("#keep").innerHTML = GUIDE.keep.map((k) => `<li><b>${esc(k.title)}</b><p>${esc(k.text)}</p></li>`).join("") + `<li><p class="fine" style="color:var(--cream-sub)">整理自：${[...new Map(GUIDE.keep.map((k) => [k.source.url, k.source])).values()].map((s) => sources([s])).join("、")}</p></li>`;
 }
 
 /* ---------- 常見問題 ---------- */
 
 function buildFaq() {
-  $("#faq").innerHTML = FAQ.map((f, i) => `<div><h3><button type="button" aria-expanded="false" aria-controls="fa${i}">${esc(f.q)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></h3><div class="a" id="fa${i}" hidden><p>${esc(f.a)}</p>${f.link ? `<a href="${f.link.href}">${f.link.text}</a>` : ""}</div></div>`).join("");
-  $("#faq").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", on); $("#" + b.getAttribute("aria-controls")).hidden = !on; });
+  const cats = [...new Set(FAQ.map((f) => f.cat))], out = (h) => (/^https/.test(h) ? ' target="_blank" rel="noopener"' : "");
+  $("#faqList").innerHTML = cats.map((c) => `<section><h3>${c}</h3>${FAQ.map((f, i) => (f.cat !== c ? "" : `<div class="q1"><h4><button type="button" aria-expanded="false" aria-controls="fa${i}">${esc(f.q)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></h4><div class="a" id="fa${i}" hidden><p>${esc(f.a)}</p>${f.link ? `<a href="${f.link.href}"${out(f.link.href)}>${esc(f.link.text)}</a>` : ""}</div></div>`)).join("")}</section>`).join("");
+  $("#faqList").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", on); $("#" + b.getAttribute("aria-controls")).hidden = !on; });
 }
 
 /* ---------- 其他 ---------- */
 
 let toastTimer;
-function toast(text) { const t = $("#toast"); t.textContent = text; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2200); }
+function toast(text) { const t = $("#toast"); t.textContent = text; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2600); }
 
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* 舊瀏覽器或非 https */ }
@@ -331,18 +343,97 @@ async function copyText(text) {
 }
 
 function buildMisc() {
-  const btn = $(".menu-btn"), menu = $("#menu");
+  const nav = $(".nav"), btn = $(".menu-btn"), menu = $("#menu");
   const toggle = (on) => { menu.classList.toggle("on", on); btn.setAttribute("aria-expanded", on); btn.textContent = on ? "關閉" : "選單"; };
   btn.addEventListener("click", () => toggle(!menu.classList.contains("on")));
   menu.addEventListener("click", (e) => { if (e.target.closest("a")) toggle(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("on")) { toggle(false); btn.focus(); } });
   document.addEventListener("click", (e) => { if (menu.classList.contains("on") && !e.target.closest(".nav")) toggle(false); });
-  $("#copyId").addEventListener("click", async (e) => { const b = e.currentTarget; toast((await copyText(CONFIG.lineId)) ? "LINE ID 已複製" : `請手動複製：${CONFIG.lineId}`); b.focus({ preventScroll: true }); });
+  $("#copyId")?.addEventListener("click", async (e) => { const b = e.currentTarget; toast((await copyText(CONFIG.lineId)) ? "LINE ID 已複製" : `請手動複製：${CONFIG.lineId}`); b.focus({ preventScroll: true }); });
+
+  // 捲動：選單底色、目前所在區塊、一疊照片在布上攤開
+  const story = $("#story"), pile = $("#pile"), links = $$(".links a"), secs = links.map((a) => $(a.getAttribute("href")));
+  let raf = 0;
+  const slide = touch.matches && !calm.matches && "IntersectionObserver" in window;
+  const paint = () => {
+    raf = 0; const H = innerHeight, y = scrollY;
+    const run = story ? story.offsetHeight - H : 0;
+    nav.classList.toggle("on", !story || y > (run > H ? run * .155 : story.offsetHeight - 80));   // 離開海面後換成深色字
+    let now = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < H * .4) now = i; }); links.forEach((a, i) => a.classList.toggle("now", i === now));
+    if (slide) return; const r = pile.getBoundingClientRect(); if (r.bottom > -400 && r.top < H + 400) { const t = Math.min(1, Math.max(0, (H * .92 - r.top) / (H * .62))); pile.style.setProperty("--p", calm.matches ? 1 : (1 - (1 - t) ** 3).toFixed(4)); }
+  };
+  const kick = () => { raf ||= requestAnimationFrame(paint); };
+  addEventListener("scroll", kick, { passive: true }); addEventListener("resize", kick); kick();
+  // 手機：照片看得到時自己滑出袋子，不跟著手指算，捲動才不會頓
+  if (slide) { pile.classList.add("slide"); const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); pile.style.setProperty("--p", 1); } }, { rootMargin: "0px 0px -34% 0px" }); io.observe(pile); }
+}
+
+/* ---------- 手機：下面的區塊先不排版，趁空檔一段一段補 ----------
+   網頁一打開只排看得到的部分，不會整個卡住。各段先用預估高度佔位（_tools/heights.json）。
+   中文字第一次出現時，瀏覽器要逐字量寬度，這是排版最花時間的地方；先用畫布一次量 20 個字，每次約 1 毫秒，量完再放開那一段。 */
+function settle() {
+  if (!small.matches || !window.CSS?.supports?.("content-visibility", "auto")) return;
+  const left = $$("main > section:not(#story), .foot"), free = (e) => { const i = left.indexOf(e); if (i >= 0) { left.splice(i, 1); e.style.contentVisibility = "visible"; } };
+  document.addEventListener("contentvisibilityautostatechange", (e) => { if (!e.skipped) free(e.target); }, true);   // 快捲到的那段馬上放開
+  const pen = document.createElement("canvas").getContext("2d"), known = new Map(), idle = window.requestIdleCallback ? (f) => requestIdleCallback(f) : (f) => setTimeout(() => f({ timeRemaining: () => 0 }), 30);
+  let jobs = null;
+  const collect = (box) => {
+    const add = new Map(), walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let n;
+    while ((n = walk.nextNode())) {
+      const t = n.textContent.trim(); if (!t) continue; const c = getComputedStyle(n.parentElement), f = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+      if (!known.has(f)) known.set(f, new Set()); const k = known.get(f); for (const ch of t) if (ch > " " && !k.has(ch)) { k.add(ch); add.set(f, (add.get(f) || "") + ch); }
+    }
+    return [...add].flatMap(([f, t]) => t.match(/.{1,20}/gsu).map((part) => [f, part]));
+  };
+  const step = (spare) => {
+    if (!left.length) return;
+    do { if (!jobs) { jobs = collect(left[0]); jobs.box = left[0]; } else if (jobs.length) { const [f, t] = jobs.pop(); pen.font = f; pen.measureText(t); } else { free(jobs.box); jobs = null; break; } } while (spare.timeRemaining() > 7);
+    idle(step);
+  };
+  let begun = false; const begin = () => { if (begun) return; begun = true; (document.fonts?.ready || Promise.resolve()).then(() => idle(step)); };
+  const story = $("#story"); if (!story) return begin();
+  new MutationObserver((_, o) => { if (/live|plain/.test(story.className)) { o.disconnect(); begin(); } }).observe(story, { attributes: true, attributeFilter: ["class"] }); setTimeout(begin, 9000);
+}
+
+/* ---------- 進場：標題升起、照片像顯影一樣浮出來、相片掛上去晃兩下 ----------
+   只有這支程式跑到最後才會加上 mo，所以程式出錯時內容照樣看得到 */
+
+function buildPhrases() {
+  $$(".go-t i, .lead, .route i, .st3 p").forEach((e) => { if (!e.children.length) e.innerHTML = phrases(e.innerHTML); });
+}
+
+function buildMotion() {
+  if (calm.matches || !("IntersectionObserver" in window)) return;
+  const once = (els, name, gap) => {
+    const io = new IntersectionObserver((list) => { let n = 0; for (const e of list) if (e.isIntersecting) { io.unobserve(e.target); e.target.style.setProperty("--i", gap ? n++ : 0); e.target.classList.add("seen"); } }, { rootMargin: "0px 0px -10% 0px" });
+    els.forEach((e) => { e.classList.add(name); io.observe(e); });
+  };
+  const heads = $$("main h2:not(.sr)").filter((h) => !h.closest("#story"));
+  heads.forEach((h) => { h.innerHTML = h.innerHTML.split(/<br\s*\/?>/i).map((l, i) => `<span class="ln"><span style="--n:${i}">${l}</span></span>`).join(""); });
+  once(heads, "rv-h");
+  once($$("#tiles li"), "rv-t", true);
+  once($$(".st3 figure, .id-pic, .cmp, .strip .ph0, .tips .fr, .al-p .ph"), "rv-p", true);
+  once($$("#wall"), "rv-w");
+  once([$(".shelf-p")], "rv-s");
+  document.documentElement.classList.add("mo");
+  // 掛著的相片：第一次看到時晃兩下，之後像有風一樣輕輕動；離開畫面就停
+  const line = $("#occLines"); $$(".pr", line).forEach((e, i) => e.style.setProperty("--k", i));
+  new IntersectionObserver((e) => { const on = e[e.length - 1].isIntersecting; line.classList.toggle("breeze", on); if (on) line.classList.add("hung"); }, { threshold: .15 }).observe(line);
+}
+
+/* 平常只載入網站用得到的字。文字改過、清單還沒更新時，補載完整字型 */
+function checkFonts() {
+  if (typeof FONT_CHARS === "undefined") return;
+  const have = new Set(FONT_CHARS), miss = [...document.body.textContent + JSON.stringify([SERVICES, SERVICE_MORE, OCCASIONS, FAQ])].some((c) => c >= "\u3400" && c <= "\u9fff" && !have.has(c));
+  if (miss) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400..700&family=Noto+Serif+TC:wght@900&display=swap" }));
 }
 
 applyConfig();
+buildToday();
 buildPrice();
-buildServices(); buildModal(); buildPicker();
+buildServices(); buildShelf(); buildModal();
+buildOccasions();
 buildId();
 renderWall(); renderSize();
-buildFaq(); buildMisc();
+buildGuide();
+buildFaq(); buildMisc(); buildPhrases(); buildMotion(); settle(); setTimeout(checkFonts, 3000);

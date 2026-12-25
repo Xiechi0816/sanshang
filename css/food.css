@@ -1,0 +1,239 @@
+/* 三上照相館｜越南小吃 #food、門市資訊 #store
+   所有規則都掛在 #food、#store 底下。色名沿用 BRIEF 第 6 節，網站已經有 :root 變數時會用網站的。 */
+
+/* ───────── 越南小吃：一張長長的木桌 ─────────
+   位置單位：--u＝設計稿的 1px（桌機稿寬 1440、平板 820、手機 390）；--t＝標籤和紙張用，最小 1px，字不會縮到看不清楚 */
+#food{position:relative;isolation:isolate;overflow:hidden;overflow:clip;container-type:inline-size;background:#5a2c18;color:var(--cream,#FBF4E9);font-family:"Noto Sans TC",sans-serif;line-height:1.8}
+#food *{box-sizing:border-box}
+#food h2,#food h3,#food p,#food ul,#food dl,#food dd,#food dt{margin:0;padding:0}
+#food ul{list-style:none}
+#food img{display:block;max-width:none;border:0}
+#food picture{display:contents}
+#food .f-stage{--dw:1440;--u:calc(100vw/var(--dw));--t:max(1px,var(--u));position:relative;display:flow-root;min-height:calc(var(--H)*var(--u))}
+@supports (width:1cqw){#food .f-stage{--u:calc(min(100cqw,2200px)/var(--dw))}
+/* 手機：這一段和螢幕一樣寬，直接用螢幕寬度算，瀏覽器不必先排版才知道字多大 */
+@media (max-width:767px) and (pointer:coarse){#food{container-type:normal;display:flow-root}#food .f-stage{--u:calc(100vw/var(--dw))}}}
+#food .f-wood{position:absolute;inset:0 -50vw;background-image:url(../images/food/wood.webp);background-position:50% 0}
+#food .f-wood::before,#food .f-wood::after{content:"";position:absolute;inset:0}
+#food .f-wood::before{background:url(../images/food/shade.webp) 50% 0/calc(var(--dw)*var(--u)) auto repeat-y}
+#food .f-wood::after{background:linear-gradient(90deg,rgba(26,11,6,0) 45%,rgba(26,11,6,.22) 100%),linear-gradient(180deg,rgba(26,11,6,.54),rgba(26,11,6,.12) calc(420*var(--u)),rgba(26,11,6,0) calc(680*var(--u))),linear-gradient(0deg,rgba(20,9,5,.72),rgba(20,9,5,0) min(560px,calc(700*var(--u))))}
+/* 桌子的邊：一條受光的稜線，底下是木板厚度 */
+#food::after{content:"";position:absolute;z-index:45;inset:auto 0 0;height:20px;background:linear-gradient(180deg,#A8703F 0,#8A552F 2px,#43210F 4px,#1D0D07 100%)}
+
+#food .f-head{position:absolute;z-index:30;left:calc(104*var(--u));top:calc(104*var(--u));width:calc(620*var(--u));text-shadow:0 1px 12px rgba(26,11,6,.7)}
+#food h2{font:900 clamp(52px,calc(66*var(--u)),88px)/1.18 "Noto Serif TC",serif;color:var(--cream,#FBF4E9)}
+#food .f-head p{margin-top:16px;font-size:16.5px;line-height:1.8;color:var(--cream,#FBF4E9)}
+#food .f-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin-top:22px;padding:0 28px;border-radius:4px;background:var(--red,#BF3B1D);color:#fff;font:700 17px/1 "Noto Sans TC",sans-serif;text-decoration:none;text-shadow:none;box-shadow:2px 4px 10px rgba(26,11,6,.4);transition:background-color .2s}
+#food .f-btn:hover{background:#A93216}
+#food .f-btn:focus-visible{outline:3px solid #FBF4E9;outline-offset:3px}
+
+#food .f-dish{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));aspect-ratio:var(--ar);z-index:var(--z,1)}
+#food .f-pl{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+#food .f-sh{position:absolute;z-index:2;left:-23.333%;width:146.667%;height:auto;top:var(--st);pointer-events:none}
+#food .f-tag{position:absolute;z-index:1;left:calc((var(--lx) - var(--x))*var(--u));top:calc((var(--ly) - var(--y))*var(--u));width:calc(var(--lw)*var(--t));padding:calc(17*var(--t)) calc(20*var(--t)) calc(19*var(--t)) calc(24*var(--t));transform:rotate(var(--r));transform-origin:20% 50%;color:var(--ink,#2E1F16)}
+#food .f-tag::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:104.33%;height:107.65%;background:var(--pg) 0 0/100% 100% no-repeat}
+#food .f-tag h3{font:400 calc(26*var(--t))/1.25 Iansui,"Noto Sans TC",sans-serif;letter-spacing:.02em}
+#food .f-vi{font-weight:500;font-size:calc(15*var(--t));line-height:1.5;color:#4B3120}
+#food .f-de{margin-top:calc(3*var(--t))!important;font-size:calc(14*var(--t));line-height:1.55;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+#food .f-kumquat-tea .f-sh,#food .f-cashew .f-sh{left:-56.25%;width:212.5%}
+#food .f-glow{position:absolute;z-index:2;left:70.97%;top:63.4%;width:43.2%;height:auto}
+#food .f-nut{position:absolute;z-index:3;height:auto}
+#food .f-nut.n1{left:-47.9%;top:32.4%;width:53.4%}
+#food .f-nut.n2{left:100.3%;top:41.5%;width:55.4%}
+#food .f-bits img{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:auto;transform:rotate(var(--r,0deg));z-index:1}
+
+/* 桌尾的點菜單 */
+#food .f-slip{position:relative;z-index:20;margin:calc(var(--y)*var(--u)) 0 64px calc(var(--x)*var(--u));width:calc(var(--w)*var(--u));padding:24px 28px 24px;background:var(--paper,#FBF7F1);color:var(--ink,#2E1F16);transform:rotate(-1deg);box-shadow:1px 2px 3px rgba(24,10,5,.55),12px 18px 26px rgba(24,10,5,.5)}
+#food .f-slip h3{font:900 24px/1.3 "Noto Serif TC",serif}
+#food .f-slip dl{margin-top:12px;border-top:2px solid var(--ink,#2E1F16)}
+#food .f-slip dl div{display:grid;grid-template-columns:6.4em 1fr;padding:8px 0;border-bottom:1px solid var(--line,#E2D5C4);font-size:16px;line-height:1.65}
+#food .f-slip dt{font-weight:700}
+#food .f-slip dd{word-break:keep-all;overflow-wrap:anywhere}
+#food .f-slip .f-btn{margin-top:22px;box-shadow:none}
+#food .f-cap{margin-top:12px!important;font-size:13.5px;line-height:1.6;color:var(--sub,#6F5A4B)}
+/* 前景：失焦的葉子和辣椒 */
+#food .f-fore{position:absolute;inset:0;z-index:40;pointer-events:none}
+#food .f-fore img{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:auto}
+
+/* 每道菜固定的比例、上下層、紙款和角度 */
+#food .f-pork-bun{--ar:1240/1030;--st:-28.1%;--z:2;--r:-2deg;--pg:url(../images/food/tag1.webp)}
+#food .f-kumquat-tea{--ar:403/577;--st:-39.3%;--z:3;--r:1.6deg;--pg:url(../images/food/tag2.webp)}
+#food .f-banhmi{--ar:1240/832;--st:-34.8%;--z:4;--r:1.4deg;--pg:url(../images/food/tag3.webp)}
+#food .f-spring-roll{--ar:1240/872;--st:-33.2%;--z:5;--r:-1.6deg;--pg:url(../images/food/tag2.webp)}
+#food .f-chicken-bun{--ar:1240/990;--st:-29.2%;--z:6;--r:-2.2deg;--pg:url(../images/food/tag1.webp)}
+#food .f-papaya-salad{--ar:1240/1043;--st:-27.8%;--z:7;--r:1.8deg;--pg:url(../images/food/tag3.webp)}
+#food .f-chicken-feet{--ar:800/573;--st:-32.6%;--z:8;--r:1.2deg;--pg:url(../images/food/tag2.webp)}
+#food .f-bento{--ar:790/597;--st:-30.8%;--z:9;--r:-1.8deg;--pg:url(../images/food/tag1.webp)}
+#food .f-cashew{--ar:397/581;--st:-38.4%;--z:10;--r:1.4deg;--pg:url(../images/food/tag2.webp)}
+#food .f-shrimp-rice{--ar:866/544;--st:-37.2%;--z:11;--r:-1.4deg;--pg:url(../images/food/tag3.webp)}
+#food .f-papaya-kimchi{--ar:812/574;--st:-33%;--z:12;--r:1.6deg;--pg:url(../images/food/tag1.webp)}
+
+/* 桌機擺盤（稿寬 1440） */
+#food .f-stage{--H:2390}
+#food .f-wood{background-size:calc(1660*var(--u)) auto}
+#food .f-pork-bun{--x:660;--y:56;--w:760;--lx:548;--ly:596;--lw:270}
+#food .f-kumquat-tea{--x:96;--y:596;--w:158;--lx:250;--ly:640;--lw:230}
+#food .f-banhmi{--x:-54;--y:900;--w:560;--lx:306;--ly:1250;--lw:268}
+#food .f-spring-roll{--x:920;--y:790;--w:540;--lx:1084;--ly:1134;--lw:256}
+#food .f-chicken-bun{--x:470;--y:870;--w:470;--lx:596;--ly:1228;--lw:246}
+#food .f-papaya-salad{--x:930;--y:1330;--w:500;--lx:1080;--ly:1722;--lw:262}
+#food .f-chicken-feet{--x:-20;--y:1420;--w:480;--lx:96;--ly:1756;--lw:250}
+#food .f-bento{--x:478;--y:1450;--w:420;--lx:610;--ly:1772;--lw:250}
+#food .f-cashew{--x:800;--y:1900;--w:132;--lx:732;--ly:2124;--lw:236}
+#food .f-shrimp-rice{--x:-60;--y:1900;--w:480;--lx:128;--ly:2200;--lw:256}
+#food .f-papaya-kimchi{--x:384;--y:1910;--w:390;--lx:440;--ly:2190;--lw:250}
+#food .b1{--x:470;--y:355;--w:170;--r:-14deg}#food .b2{--x:366;--y:491;--w:74;--r:0deg}#food .b3{--x:560;--y:458;--w:40;--r:0deg}#food .b4{--x:610;--y:482;--w:42;--r:40deg}#food .b5{--x:690;--y:881;--w:150;--r:30deg}#food .b6{--x:1010;--y:962;--w:120;--r:-16deg}#food .b7{--x:104;--y:912;--w:104;--r:0deg}#food .b8{--x:1290;--y:551;--w:128;--r:24deg}#food .b9{--x:560;--y:1330;--w:80;--r:62deg}#food .b10{--x:690;--y:1361;--w:72;--r:30deg}#food .b11{--x:1040;--y:1494;--w:42;--r:0deg}#food .b12{--x:706;--y:2013;--w:130;--r:150deg}#food .b13{--x:1010;--y:1792;--w:40;--r:70deg}
+#food .o1{--x:-150;--y:298;--w:420}#food .o2{--x:1330;--y:405;--w:230}#food .o3{--x:1290;--y:829;--w:330}#food .o4{--x:-130;--y:823;--w:290}#food .o5{--x:-150;--y:1241;--w:340}#food .o6{--x:1320;--y:1285;--w:330}#food .o7{--x:-90;--y:1874;--w:230}
+#food .f-slip{--x:972;--y:1880;--w:430}
+
+/* 平板擺盤（稿寬 820） */
+@media (max-width:1099px){
+#food .f-stage{--dw:820}
+#food .f-stage{--H:2800}
+#food .f-wood{background-size:calc(1200*var(--u)) auto}
+#food .f-pork-bun{--x:380;--y:60;--w:500;--lx:540;--ly:436;--lw:250}
+#food .f-kumquat-tea{--x:56;--y:420;--w:108;--lx:150;--ly:452;--lw:226}
+#food .f-banhmi{--x:-54;--y:620;--w:450;--lx:140;--ly:892;--lw:244}
+#food .f-spring-roll{--x:420;--y:650;--w:424;--lx:540;--ly:912;--lw:238}
+#food .f-chicken-bun{--x:-46;--y:1030;--w:420;--lx:80;--ly:1348;--lw:236}
+#food .f-papaya-salad{--x:400;--y:1090;--w:430;--lx:520;--ly:1428;--lw:246}
+#food .f-chicken-feet{--x:-50;--y:1500;--w:410;--lx:80;--ly:1794;--lw:236}
+#food .f-bento{--x:410;--y:1580;--w:370;--lx:490;--ly:1858;--lw:236}
+#food .f-cashew{--x:90;--y:2312;--w:100;--lx:40;--ly:2452;--lw:240}
+#food .f-shrimp-rice{--x:-60;--y:1900;--w:430;--lx:90;--ly:2182;--lw:240}
+#food .f-papaya-kimchi{--x:400;--y:1960;--w:410;--lx:500;--ly:2248;--lw:238}
+#food .b1{--x:250;--y:345;--w:120;--r:-14deg}#food .b2{--x:520;--y:470;--w:52;--r:0deg}#food .b3{--x:500;--y:401;--w:28;--r:0deg}#food .b4{--x:530;--y:423;--w:30;--r:40deg}#food .b5{--x:500;--y:674;--w:100;--r:30deg}#food .b6{--x:330;--y:784;--w:84;--r:-16deg}#food .b7{--x:476;--y:1011;--w:76;--r:0deg}#food .b8{--x:700;--y:627;--w:90;--r:24deg}#food .b9{--x:330;--y:1208;--w:56;--r:62deg}#food .b10{--x:300;--y:1631;--w:50;--r:30deg}#food .b11{--x:280;--y:1843;--w:30;--r:0deg}#food .b12{--x:700;--y:2235;--w:110;--r:150deg}#food .b13{--x:300;--y:2007;--w:28;--r:70deg}
+#food .o1{--x:-110;--y:282;--w:260}#food .o2{--x:740;--y:376;--w:150}#food .o3{--x:730;--y:886;--w:210}#food .o4{--x:-90;--y:753;--w:190}#food .o5{--x:-110;--y:1192;--w:210}#food .o6{--x:720;--y:1443;--w:260}#food .o7{--x:-70;--y:1945;--w:160}
+#food .f-slip{--x:330;--y:2410;--w:460}
+#food .f-wood{background-image:url(../images/food/wood-m.webp)}
+#food .f-head{left:calc(40*var(--u));top:calc(84*var(--u));width:calc(420*var(--u))}
+#food h2{font-size:calc(56*var(--u))}
+}
+/* 手機擺盤（稿寬 390）：一左一右交錯，單手往下滑 */
+@media (max-width:699px){
+#food .f-stage{--dw:390}
+#food .f-stage{--H:2340}
+#food .f-wood{background-size:calc(640*var(--u)) auto}
+#food .f-pork-bun{--x:30;--y:322;--w:356;--lx:14;--ly:570;--lw:150}
+#food .f-kumquat-tea{--x:272;--y:628;--w:92;--lx:206;--ly:774;--lw:132}
+#food .f-banhmi{--x:-24;--y:672;--w:232;--lx:20;--ly:816;--lw:132}
+#food .f-spring-roll{--x:178;--y:846;--w:222;--lx:214;--ly:980;--lw:158}
+#food .f-chicken-bun{--x:-26;--y:892;--w:222;--lx:20;--ly:1060;--lw:132}
+#food .f-papaya-salad{--x:180;--y:1056;--w:222;--lx:214;--ly:1222;--lw:158}
+#food .f-chicken-feet{--x:-24;--y:1130;--w:220;--lx:20;--ly:1296;--lw:164}
+#food .f-bento{--x:184;--y:1300;--w:206;--lx:214;--ly:1464;--lw:132}
+#food .f-cashew{--x:56;--y:1536;--w:82;--lx:20;--ly:1660;--lw:176}
+#food .f-shrimp-rice{--x:-30;--y:1348;--w:230;--lx:20;--ly:1504;--lw:132}
+#food .f-papaya-kimchi{--x:180;--y:1512;--w:218;--lx:214;--ly:1674;--lw:146}
+#food .b1{--x:250;--y:320;--w:92;--r:-14deg}#food .b2{--x:36;--y:426;--w:38;--r:0deg}#food .b3{--x:222;--y:388;--w:22;--r:0deg}#food .b4{--x:74;--y:432;--w:22;--r:40deg}#food .b5{--x:24;--y:607;--w:72;--r:30deg}#food .b6{--x:262;--y:750;--w:62;--r:-16deg}#food .b7{--x:56;--y:963;--w:54;--r:0deg}#food .b8{--x:300;--y:580;--w:64;--r:24deg}#food .b9{--x:262;--y:1159;--w:38;--r:62deg}#food .b10{--x:34;--y:1356;--w:34;--r:30deg}#food .b11{--x:262;--y:1514;--w:22;--r:0deg}#food .b12{--x:262;--y:1767;--w:76;--r:150deg}#food .b13{--x:252;--y:1940;--w:22;--r:70deg}
+#food .o1{--x:-84;--y:275;--w:170}#food .o2{--x:330;--y:422;--w:96}#food .o3{--x:312;--y:757;--w:140}#food .o4{--x:-70;--y:688;--w:130}#food .o5{--x:-90;--y:1086;--w:150}#food .o6{--x:320;--y:1297;--w:170}#food .o7{--x:-60;--y:1592;--w:110}
+#food .f-slip{--x:16;--y:1800;--w:358}
+#food .f-head{left:20px;right:20px;top:56px;width:auto}
+#food h2{font-size:clamp(38px,calc(41*var(--u)),60px)}
+#food .f-head p{margin-top:14px;font-size:16px}
+#food .f-head .f-btn{margin-top:20px}
+#food .f-tag h3{font-size:calc(21*var(--t))}
+#food .f-vi{font-size:calc(14*var(--t))}
+#food .f-de{display:none}
+#food .f-tag{padding:calc(9*var(--t)) calc(8*var(--t)) calc(10*var(--t)) calc(15*var(--t))}
+#food .f-stage{min-height:0}
+#food .f-slip{padding:20px 20px 20px;margin-bottom:44px}
+#food .f-slip dl div{grid-template-columns:5.6em 1fr;padding:8px 0;font-size:15px}
+#food .f-slip .f-btn{width:100%}
+}
+
+/* 動態：food.js 加上 .f-js 之後才會先藏起來，沒有 JS 時全部直接看得到 */
+#food.f-far .f-wood{background-image:none}
+#food.f-js .f-dish>*{transition:opacity .5s ease-out,transform .85s cubic-bezier(.2,.75,.25,1)}
+#food.f-js .f-dish>picture{transition:none}
+#food.f-js .f-pl{transition:opacity .3s ease-out,transform .85s cubic-bezier(.2,.75,.25,1)}
+#food.f-js .f-tag{transition-delay:.38s}
+#food.f-js .f-dish:not(.on) .f-pl{opacity:0;transform:translate(-14px,-34px) scale(1.07)}
+#food.f-js .f-dish:not(.on) .f-sh{opacity:0;transform:translate(26px,22px) scale(1.06)}
+#food.f-js .f-dish:not(.on) .f-nut,#food.f-js .f-dish:not(.on) .f-glow{opacity:0}
+#food.f-js .f-dish:not(.on) .f-tag{opacity:0;transform:rotate(var(--r)) translate(0,-22px)}
+@media (hover:hover) and (pointer:fine) and (min-width:768px){#food .f-fore img{will-change:transform}}
+@media (prefers-reduced-motion:reduce){#food.f-js .f-dish>*,#food.f-js .f-dish .f-pl{transition:none;transform:none!important}#food.f-js .f-dish .f-tag{transform:rotate(var(--r))!important}#food .f-fore img{will-change:auto}}
+
+/* ───────── 門市資訊：天黑了，認明藍色招牌 ───────── */
+#store{position:relative;isolation:isolate;overflow:hidden;overflow:clip;background:var(--coffee,#33211A);color:var(--cream,#FBF4E9);font:400 17px/1.8 "Noto Sans TC",sans-serif}
+#store *{box-sizing:border-box}
+#store h2,#store h3,#store p,#store dl,#store dd,#store dt,#store figure{margin:0;padding:0}
+#store img,#store svg{display:block;max-width:none}
+#store [hidden]{display:none!important}
+#store picture{display:contents}
+/* 牆與招牌：兩張一樣的畫面，底下是關燈，上面疊開燈，只動透明度 */
+#store .s-wall{position:absolute;z-index:-1;inset:0 0 auto;aspect-ratio:2000/1250;pointer-events:none}
+#store .s-wall img{position:absolute;inset:0;width:100%;height:100%}
+#store .s-wall::after{content:"";position:absolute;inset:0 0 auto;height:26%;background:linear-gradient(180deg,rgba(24,12,7,.72),rgba(24,12,7,0))}
+#store .s-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);grid-template-areas:"head head" "where talk" "way talk" "photo photo";grid-template-rows:auto auto 1fr auto;column-gap:96px;max-width:1440px;margin:0 auto;padding:0 104px 84px}
+#store .s-head{grid-area:head;position:relative;height:calc(33vw + 20px);max-height:none}
+#store h2{position:absolute;left:0;top:calc(9.6vw);font:900 clamp(48px,4.9vw,94px)/1.2 "Noto Serif TC",serif;color:var(--cream,#FBF4E9)}
+#store .s-cap{position:absolute;right:0;top:calc(30.2vw + 4px);font-size:15px;color:var(--cream,#FBF4E9)}
+#store .s-where{grid-area:where}
+#store .s-addr{font:700 40px/1.4 "Noto Sans TC",sans-serif;letter-spacing:.01em}
+#store .s-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border:1px solid var(--cream-sub,#CDB9A6);border-radius:4px;background:transparent;color:var(--cream,#FBF4E9);font:700 17px/1 "Noto Sans TC",sans-serif;text-decoration:none;cursor:pointer;transition:background-color .2s}
+#store .s-btn:hover{background:var(--coffee-2,#412B21)}
+#store .s-main{margin-top:20px;border-color:transparent;background:var(--red,#BF3B1D);color:#fff}
+#store .s-main:hover{background:#A93216}
+#store a:focus-visible,#store button:focus-visible{outline:3px solid #FBF4E9;outline-offset:3px}
+#store .s-talk{grid-area:talk;padding-top:6px}
+#store h3{font:700 17px/1.6 "Noto Sans TC",sans-serif;color:var(--line,#E2D5C4)}
+#store .s-talk h3:not(:first-child){margin-top:24px;padding-top:20px;border-top:1px solid #5A4033}
+#store .s-tel a{display:flex;align-items:center;min-height:52px;width:fit-content;color:inherit;font-size:40px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums;text-decoration:none}
+#store .s-tel a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+#store .s-line{font-size:20px}
+#store .s-line b{font-weight:700;font-size:26px}
+#store .s-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px!important}
+#store #hours{font-size:20px;font-weight:700}
+#store .s-pick{font-size:16px;color:var(--line,#E2D5C4)}
+#store .s-today{display:inline-block;margin-top:10px!important;padding:3px 12px;border-radius:3px;background:var(--kraft,#CDA67B);color:var(--ink,#2E1F16);font-size:15.5px;font-weight:700}
+#store .s-note{margin-top:10px!important;font-size:14px;color:var(--cream-sub,#CDB9A6)}
+#store .s-way{grid-area:way;margin-top:36px}
+#store .s-photo{grid-area:photo;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;margin-top:72px;border:10px solid var(--paper,#FBF7F1)}
+#store .s-map{width:100%;height:auto;background:var(--coffee-2,#412B21)}
+#store .s-map-m{display:none}
+#store figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin-top:8px;font-size:13.5px;color:var(--cream-sub,#CDB9A6)}
+#store figcaption a{color:inherit;text-underline-offset:3px}
+#store .s-go{margin-top:12px;font-size:15px;line-height:1.65}
+#store .s-go div{display:grid;grid-template-columns:5.4em 1fr;padding:7px 0;border-bottom:1px solid #5A4033}
+#store .s-go dt{font-weight:700}
+#store .s-go dd,#store #hours{word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+#store .s-map text{font-family:"Noto Sans TC",sans-serif;font-weight:500;fill:#FBF4E9;paint-order:stroke;stroke:#412B21;stroke-linejoin:round}
+#store .s-map-d text{font-size:19px;stroke-width:5px}#store .s-map-m text{font-size:30px;stroke-width:7px}
+#store .s-map .m-r,#store .s-map .m-s{fill:#CDB9A6}#store .s-map .m-r1{font-weight:700}
+#store .s-map .m-sc{fill:#5A3E30;stroke:#412B21;stroke-width:5}#store .s-map .m-mi{fill:none;stroke:#573B2E;stroke-width:4}#store .s-map .m-ma{fill:none;stroke:#8A6B57;stroke-width:10;stroke-linejoin:round;stroke-linecap:round}#store .s-map .m-jg{fill:none;stroke:#CDA67B;stroke-width:15;stroke-linejoin:round;stroke-linecap:round}#store .s-map .m-ra{fill:none;stroke:#CDB9A6;stroke-width:2.5;stroke-dasharray:9 6}
+#store .s-map .m-pt{fill:#FBF4E9}#store .s-map .m-ic{fill:none;stroke:#33211A;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#store .s-map .m-lead{stroke:#FBF4E9;stroke-width:3}#store .s-map .m-dot{fill:#FBF4E9;stroke:#33211A;stroke-width:3}#store .s-map .m-sign{fill:#1A86C4;stroke:#FBF4E9;stroke-width:3}#store .s-map .m-st{fill:#fff!important;font-weight:900!important;stroke:none!important}
+
+@media (max-width:1240px) and (min-width:1000px){#store .s-in{padding-inline:48px;column-gap:56px;grid-template-columns:minmax(0,1fr) 400px}#store .s-addr{font-size:32px}#store .s-tel a{font-size:34px}}
+@media (max-width:999px){
+#store .s-wall{aspect-ratio:1080/1300}
+#store .s-in{display:block;padding:0 40px 64px}
+#store .s-head{height:auto;padding-top:calc(48.75vw + 60px)}
+#store h2{position:static;font-size:64px}#store .s-br{display:none}
+#store .s-cap{top:calc(48.75vw + 8px)}
+#store .s-where{margin-top:20px}
+#store .s-talk{margin-top:32px;padding-top:0}
+#store .s-way{margin-top:36px}#store .s-photo{margin-top:48px;aspect-ratio:3/2}}
+@media (max-width:699px){
+#store{font-size:16px}
+#store .s-in{padding:0 20px 52px}
+#store .s-head{padding-top:calc(48.75vw + 48px)}
+#store h2{font-size:clamp(38px,10.8vw,44px)}
+#store .s-addr{font-size:clamp(25px,7.35vw,30px);white-space:nowrap;letter-spacing:0}
+#store .s-main{width:100%}
+#store .s-btns .s-btn{flex:1;padding:0 12px}
+#store .s-map-d{display:none}#store .s-map-m{display:block;width:calc(100% + 40px);margin-inline:-20px}
+#store .s-go div{grid-template-columns:5em 1fr}}
+/* 亮燈：先閃兩下再穩定。只動透明度；food.js 加上 .s-dark 才會先關燈 */
+#store.s-dark .s-on{opacity:0}
+#store h2,#store .s-addr{transition:opacity .9s ease-out .95s}
+#store.s-dark h2,#store.s-dark .s-addr{opacity:.5}
+#store.s-light .s-on{animation:s-tube 1.9s linear both}
+@keyframes s-tube{0%,3%{opacity:0}5%{opacity:.62}10%{opacity:.08}34%{opacity:.05}37%{opacity:.8}43%{opacity:.22}56%{opacity:.3}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#store.s-light .s-on{animation:none}#store h2,#store .s-addr{transition:none}}
+
+#store .s-talk h3 .ico{display:inline-block;width:28px;height:28px;margin-right:10px;vertical-align:-5px}
+
+@media (max-width:350px){#food .f-stage{--t:.86px}}

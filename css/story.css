@@ -1,0 +1,57 @@
+/* 三上照相館｜開場。所有規則都在 .story 底下，不影響其他區塊。
+   網站有固定在底部的按鈕列時，設 --story-bar 為它的高度（例如 62px），文字會自動往上讓。 */
+.story{--paper:#FBF7F1;--linen:#F0E6D9;--ink:#2E1F16;--sub:#6F5A4B;--red:#BF3B1D;--cream:#FBF4E9;--veil:1;
+  --x:max(clamp(20px,5.3vw,76px),calc((100vw - 1288px)/2));
+  position:relative;height:560svh;background:#d9bf9c;color:var(--ink);font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+.story *{box-sizing:border-box}
+.story .stage{position:sticky;top:0;height:100vh;height:100lvh;min-height:480px;overflow:hidden;background:#5b3236}
+.story .still,.story canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}
+.story .still{object-fit:cover}
+.story canvas{opacity:0;transition:opacity .7s linear;pointer-events:none}
+.story.sea canvas,.story.live canvas{opacity:1}
+.story .veil{position:absolute;inset:0;opacity:var(--veil);pointer-events:none;background:linear-gradient(180deg,rgba(24,8,14,.34),transparent 18%),linear-gradient(0deg,rgba(20,7,10,.62),rgba(20,7,10,.30) 34%,transparent 58%)}
+.story .words{position:absolute;inset:0 0 auto;height:100svh;min-height:480px;pointer-events:none}
+.story .st{position:absolute;margin:0;will-change:transform,opacity}
+.story h1,.story h2{margin:0;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;white-space:nowrap;text-wrap:nowrap}
+.story h2{font-size:clamp(40px,5.55vw,84px);line-height:1.18;letter-spacing:.005em}
+.story p{margin:0;text-wrap:pretty}
+.story p span{display:inline-block}
+.story .cta{display:flex;flex-wrap:wrap;gap:12px;pointer-events:auto}
+.story .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border:1.5px solid transparent;border-radius:4px;font-weight:700;font-size:17px;line-height:1.2;color:#fff;text-decoration:none;white-space:nowrap;transition:background-color .2s,color .2s}
+.story .btn-red{background:var(--red)}
+.story .btn-line{border-color:rgba(255,255,255,.82)}
+.story .btn-ink{border-color:var(--ink);color:var(--ink)}
+.story .btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.story .st-lead .btn:focus-visible{outline-color:#fff}
+@media (hover:hover){.story .btn-red:hover{background:#a63117}.story .btn-line:hover{background:#fff;color:var(--ink)}.story .btn-ink:hover{background:var(--ink);color:var(--cream)}}
+
+/* 階段 0 */
+.story .st-title{left:calc(var(--x) - .06em);bottom:clamp(44px,8.6svh,84px);color:#fff;font-size:min(10.7vw,21svh,176px);line-height:1.04;letter-spacing:-.01em}
+.story .st-lead{right:var(--x);bottom:clamp(52px,10.4svh,100px);width:min(31vw,420px);color:#fff}
+.story .st-lead p{margin-bottom:24px;font-weight:500;font-size:clamp(16px,1.25vw,18px);line-height:1.8}
+/* 階段 1–3 */
+.story .st-1{left:var(--x);top:clamp(104px,14.5svh,150px)}
+.story .st-2{right:var(--x);top:50%;margin-top:-7.4em}
+.story .st-3{left:var(--x);top:50%;margin-top:-9.6em}
+.story .st-2 p,.story .st-3 p{width:min(100%,23em);margin-top:22px;font-size:clamp(16px,1.2vw,18px);font-weight:500;line-height:1.8}
+.story .st-3 .cta{margin-top:30px}
+/* 動畫接手前只顯示第一段文字，慢速網路才不會疊在一起 */
+.story:not(.live) .st-1,.story:not(.live) .st-2,.story:not(.live) .st-3{visibility:hidden}
+
+/* 直式畫面 */
+@media (max-aspect-ratio:19/20){
+  .story{height:500svh;--b:calc(var(--story-bar,0px) + env(safe-area-inset-bottom,0px))}
+  .story h2{font-size:clamp(34px,10.3vw,76px)}
+  .story .st-title{bottom:calc(var(--b) + 204px);font-size:min(17.6vw,14svh)}
+  .story .st-lead{left:var(--x);right:var(--x);bottom:calc(var(--b) + 26px);width:auto}
+  .story .st-lead p{margin-bottom:16px;font-size:16px;line-height:1.7}
+  .story .cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .story .btn{padding:0 10px;gap:8px}
+  .story .c3{display:none}
+  .story .st-1{top:clamp(76px,11svh,120px)}
+  .story .st-2,.story .st-3{left:var(--x);right:var(--x);top:auto;bottom:calc(var(--b) + 26px);margin:0}
+  .story .st-2 p,.story .st-3 p{width:auto;margin-top:12px;font-size:16px;line-height:1.7}
+  .story .st-3 .cta{margin-top:18px}
+}
+
+@media (min-width:768px) and (max-width:1320px){.story .st-lead .btn{padding-inline:18px}.story .c3{display:none}}
