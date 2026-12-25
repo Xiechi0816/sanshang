@@ -77,21 +77,34 @@ function applyConfig() {
   $$("[data-n]").forEach((e) => { e.textContent = SERVICES.length; });
 }
 
-/* ---------- 今天營業到幾點（一律用台灣時間） ---------- */
+/* ---------- 今天營業到幾點（一律用台灣時間）。國定假日照常營業，只有週日和過年休息 ---------- */
 
-function todayText(now = new Date()) {
-  const f = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(now).map((x) => [x.type, x.value]));
-  const day = `${f.year}-${f.month}-${f.day}`, t = `${f.hour}:${f.minute}`, w = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(f.weekday);
-  const h = /^週一至週六 (\d\d:\d\d)–(\d\d:\d\d)（週日公休）$/.exec(CONFIG.businessHours || ""), c = CONFIG.closed;
+function taipei(now = new Date()) {
+  const f = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now).map((x) => [x.type, x.value]));
+  return { day: `${f.year}-${f.month}-${f.day}`, time: `${f.hour}:${f.minute}` };
+}
+const nextDay = (day) => new Date(Date.parse(day) + 864e5).toISOString().slice(0, 10);
+const isSunday = (day) => new Date(day).getUTCDay() === 0;
+const inNewYear = (day) => day >= CONFIG.closed.from && day <= CONFIG.closed.to;
+// 過年後哪一天開門（最後一天的隔天，遇到週日再往後一天）
+const reopen = () => { const d = nextDay(CONFIG.closed.to); return dayText(isSunday(d) ? nextDay(d) : d); };
+// 門市區塊的小標籤：今天沒開才有字
+const restToday = (now) => { const { day } = taipei(now); return inNewYear(day) ? "今天過年休息" : isSunday(day) ? "今天週日，公休" : ""; };
+
+function todayText(now) {
+  const { day, time } = taipei(now), h = /^週一至週六 (\d\d:\d\d)–(\d\d:\d\d)（週日公休）$/.exec(CONFIG.businessHours || "");
   if (!h) return isFilled(CONFIG.businessHours) ? CONFIG.businessHours : "營業時間待更新";
-  if (c && day >= c.from && day <= c.to) return c.text;
-  if (w === 0) return `今天週日公休，平日 ${h[1]} 開門`;
-  if (CONFIG.askDays?.includes(day)) return "今天是國定假日，請先來電或 LINE 確認";
-  if (t < h[1]) return `今天 ${h[1]} 開門，營業到 ${h[2]}`;
-  return t < h[2] ? `今天營業到 ${h[2]}` : `今天已打烊，營業時間 ${CONFIG.businessHours}`;
+  if (inNewYear(day)) return `過年休息，${reopen()}${h[1]} 開門`;
+  if (isSunday(day)) return `今天週日公休，平日 ${h[1]} 開門`;
+  if (time < h[1]) return `今天 ${h[1]} 開門，營業到 ${h[2]}`;
+  if (time < h[2]) return `今天營業到 ${h[2]}`;
+  return inNewYear(nextDay(day)) ? `明天開始過年休息，${reopen()}${h[1]} 開門` : `今天已打烊，營業時間 ${CONFIG.businessHours}`;
 }
 function buildToday() {
-  const put = () => { $("#now").textContent = todayText(); };
+  const put = () => {
+    $("#now").textContent = todayText();
+    $$("[data-new-year]").forEach((e) => { e.textContent = taipei().day > CONFIG.closed.to ? "" : `${NEW_YEAR}，${reopen()}開始營業。`; });
+  };
   put(); setInterval(put, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) put(); });
 }
 

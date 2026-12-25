@@ -6,6 +6,11 @@
    ============================================================ */
 
 
+/* 過年休息的日期由 config.js 的 closed 帶出來，這裡不用改 */
+const dayText = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}（${"日一二三四五六"[new Date(d).getUTCDay()]}）`;
+const NEW_YEAR = `過年 ${dayText(CONFIG.closed.from)}到 ${dayText(CONFIG.closed.to)}休息`;
+
+
 /* 1. 各項服務的補充（key 對應 SERVICES 的 image） */
 const SERVICE_MORE = {
   restore: {
@@ -155,7 +160,7 @@ const SERVICE_MORE = {
 const OCCASIONS = [
   {
     id: "newyear", name: "過年", when: "2027/2/6（六）初一",
-    lead: "過年期間店裡打烊，桌曆和紅包袋請在年前先拿好。",
+    lead: `${NEW_YEAR}，桌曆和紅包袋請在年前先拿好。`,
     picks: [
       { key: "calendar", why: "十二個月，都放家人的照片" },
       { key: "redpacket", why: "印上姓氏，初一發給晚輩" },
@@ -163,7 +168,7 @@ const OCCASIONS = [
       { key: "frame", why: "去年的大合照，擺上電視櫃" }
     ],
     photoHint: "去年圍爐的大合照最好用，全家都在，衣服也喜氣。",
-    ask: "您好，我想在 2 月 6 日初一前拿到桌曆和紅包袋，請問現在訂來得及嗎？"
+    ask: "您好，我想在過年休息前拿到桌曆和紅包袋，請問現在訂來得及嗎？"
   },
   {
     id: "valentine", name: "情人節", when: "2027/2/14（日）、七夕 8/8（日）",
@@ -569,7 +574,7 @@ const FAQ = [
     a: "先在上傳頁送出訂單，拿到訂單編號，再去匯款。有了編號，才對得上是哪一筆。",
     link: { text: "開啟上傳頁", href: "https://xiechi0816.github.io/sanshang-photo/" } },
   { cat: "付款與取件", q: "什麼時候可以去拿？",
-    a: "門市週一至週六 09:30–19:30，週日公休，過年期間打烊。收到通知再出門，到建工路 442 號領取。想確認照片好了沒，可以傳 LINE 或打 07-3838333。",
+    a: `門市週一至週六 09:30–19:30，週日公休。國定假日照常營業，${NEW_YEAR}。收到通知再出門，到建工路 442 號領取。想確認照片好了沒，可以傳 LINE 或打 07-3838333。`,
     link: { text: "看門市位置", href: "#store" } },
   { cat: "付款與取件", q: "可以順便拿越南小吃嗎？",
     a: "可以，同一個門牌。小吃要另外在訂餐網站訂，08:30 前訂當天可取，之後最快隔天。取餐時間是週一至週六 10:00–19:00，和照相館的營業時間不同。",

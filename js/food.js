@@ -45,11 +45,8 @@
       addEventListener("shotall", light);
     });
   }
-  /* 只有週日才提醒「今天公休」（台灣時間）。平日可能遇到國定假日，不寫死有沒有開 */
+  /* 週日和過年提醒今天沒開（台灣時間，日期由 app.js 算）。國定假日照常營業 */
   const today = store.querySelector("#today");
-  const mark = () => {
-    const sun = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", weekday: "short" }).format(new Date()) === "Sun";
-    today.textContent = sun ? "今天週日，公休" : ""; today.hidden = !sun || typeof CONFIG === "undefined" || !/週日公休/.test(CONFIG.businessHours || "");
-  };
+  const mark = () => { today.textContent = typeof restToday === "function" ? restToday() : ""; today.hidden = !today.textContent; };
   mark(); document.addEventListener("visibilitychange", () => { if (!document.hidden) mark(); });
 })();

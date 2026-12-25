@@ -13,7 +13,7 @@
 | 地址、電話、LINE、營業時間、價格、付款與取件說明 | `js/config.js` 最上面的 `CONFIG` |
 | 服務項目 | `js/config.js` 的 `SERVICES`、`js/content.js` 的 `SERVICE_MORE` |
 | 證件照規格、洗照片教學、場合、常見問題、怎麼來 | `js/content.js` |
-| 國定假日、過年打烊日期（一年更新一次） | `js/config.js` 的 `askDays`、`closed` |
+| 過年休息日期（一年改一次，國定假日照常營業） | `js/config.js` 的 `closed` |
 
 - 電話有兩個欄位：一個是畫面上看到的，一個是按下去撥出的號碼，兩個都要改。
 - 價格、營業時間、服務項數也寫在 `index.html` 開頭給搜尋引擎看的文字裡，要一起改。
