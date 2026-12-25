@@ -1,4 +1,4 @@
-/* 三上照相館 官方網站
+/* 三上富祥照相館 官方網站
    配色：暖米色＋深咖啡。紅色只用在主要按鈕、印章和蠟筆圈選；藍、黃只出現在標誌和招牌，綠色只用在 LINE 圖示。 */
 
 :root {
@@ -88,7 +88,7 @@ h3 { font-size: clamp(22px, 1.9vw, 27px); line-height: 1.35; }
 .links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 6px; background: url(../images/mark/line.webp) 0 50%/100% 100% no-repeat; transform: scaleX(0); transform-origin: 0 50%; transition: transform .25s; }
 .links a:hover::after, .links a.now::after { transform: none; }
 .nav:not(.on) .links a { text-shadow: 0 1px 8px rgba(30, 12, 6, .55); }
-.menu-btn { display: none; align-items: center; gap: 10px; height: 46px; padding: 0 19px 0 17px; border-radius: 99px; background: rgba(255, 253, 248, .95); color: var(--ink); font: 700 16.5px/1 var(--sans); } .nav.on .menu-btn { background: var(--ink); color: var(--cream); }
+.menu-btn { display: none; align-items: center; gap: 10px; height: 46px; padding: 0 19px 0 17px; border-radius: 99px; background: rgba(255, 253, 248, .95); color: var(--ink); font: 700 16.5px/1 var(--sans); white-space: nowrap; } .nav.on .menu-btn { background: var(--ink); color: var(--cream); }
 .menu-btn i { position: relative; width: 20px; height: 12px; } .menu-btn i::before, .menu-btn i::after { content: ""; position: absolute; left: 0; top: 0; width: 20px; height: 2.5px; border-radius: 2px; background: currentColor; transition: transform .25s; } .menu-btn i::after { top: 9.5px; width: 14px; }
 .menu-btn[aria-expanded=true] i::before { transform: translateY(4.75px) rotate(45deg); } .menu-btn[aria-expanded=true] i::after { width: 20px; transform: translateY(-4.75px) rotate(-45deg); }
 
@@ -378,7 +378,7 @@ ul.plain { padding: 20px 0; }
 /* ---------- 頁尾 ---------- */
 .foot { background: var(--coffee); color: var(--cream); padding: 60px 0 44px; }
 .foot-in { display: grid; grid-template-columns: 1.3fr 1.5fr auto; gap: 40px clamp(30px, 6vw, 90px); }
-.f-b .brand { font-size: 36px; gap: 14px; margin-bottom: 20px; } .f-b .brand img { height: 78px; }
+.f-b .brand { font-size: clamp(28px, 8.8vw, 36px); gap: 14px; margin-bottom: 20px; } .f-b .brand img { height: 78px; }
 .f-b p { color: var(--cream-sub); }
 .foot nav { columns: 2; column-gap: 30px; align-self: start; }
 .foot nav a, .f-c a { display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; }
@@ -556,6 +556,8 @@ p, li, dd { text-wrap: pretty; }
 
 /* 最窄的手機 */
 @media (max-width: 350px) {
+  .brand { font-size: 20px; } .brand img { height: 34px; } .menu-btn { padding: 0 13px 0 12px; gap: 8px; } .f-b .brand { gap: 10px; } .f-b .brand img { height: 62px; }
+  .story .cta .btn { font-size: 15.5px; gap: 7px; } .story .cta .dish, .story .cta .red { padding-right: 13px; }
   .go-t b { font-size: 27px; } .g-fd { grid-template-columns: minmax(0, 1fr) 38% !important; } .g-fd img { width: 38%; }
   .go-t { padding-left: 16px; } .go-t i { font-size: 15px; } .go-b b { font-size: 16.5px; } .go-b i { font-size: 13px; letter-spacing: -.02em; }
 }

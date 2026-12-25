@@ -1,4 +1,4 @@
-/* 三上照相館｜開場。所有規則都在 .story 底下，不影響其他區塊。
+/* 三上富祥照相館｜開場。所有規則都在 .story 底下，不影響其他區塊。
    網站有固定在底部的按鈕列時，設 --story-bar 為它的高度（例如 62px），文字會自動往上讓。 */
 .story{--paper:#FBF7F1;--linen:#F0E6D9;--ink:#2E1F16;--sub:#6F5A4B;--red:#BF3B1D;--cream:#FBF4E9;--veil:1;
   --x:max(clamp(20px,5.3vw,76px),calc((100vw - 1288px)/2));
