@@ -1,10 +1,10 @@
 /* 三上富祥照相館 官方網站
-   配色：暖米色＋深咖啡。紅色只用在主要按鈕、印章和蠟筆圈選；藍、黃只出現在標誌和招牌，綠色只用在 LINE 圖示。 */
+   配色：暖米色＋深咖啡。霧藍用在主要按鈕、印章和蠟筆圈選；紅、黃只出現在標誌和招牌，綠色只用在 LINE 圖示。 */
 
 :root {
   --paper: #fbf7f1; --linen: #f0e6d9; --white: #fffdf8; --kraft: #cda67b; --kraft-d: #b98f63;
   --ink: #2e1f16; --sub: #6f5a4b; --line: #e2d5c4;
-  --red: #bf3b1d; --red-d: #9f2e13; --sign: #1a86c4;
+  --red: #567486; --red-d: #445e6e; --sign: #1a86c4;
   --coffee: #33211a; --coffee-2: #412b21; --cream: #fbf4e9; --cream-sub: #cdb9a6;
   --head: "Noto Serif TC", "Source Han Serif TC", "Microsoft JhengHei", "PingFang TC", serif;
   --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -39,7 +39,7 @@ h3 { font-size: clamp(22px, 1.9vw, 27px); line-height: 1.35; }
 .ico { flex: none; width: 26px; height: 26px; fill: currentColor; }
 .ico:has([href="#i-line"]) { color: #06c755; }
 /* 按鈕：看形狀就知道按下去會怎樣
-   .btn.red  上傳照片：紅色膠囊，前面一顆白色圓鈕　　.btn.bub  LINE：對話泡泡
+   .btn.red  上傳照片：霧藍膠囊，前面一顆白色圓鈕　　.btn.bub  LINE：對話泡泡
    .btn.dish 越南小吃：米白膠囊，前面一顆咖啡色圓鈕　.btn.sgn  地圖：箭頭路牌　　.btn.dot 再看更多：相片袋上的虛線圓圈 */
 .btn { position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 56px; padding: 4px 28px; border: 0; border-radius: 99px; font: 700 17.5px/1.25 var(--sans); text-decoration: none; text-align: center; cursor: pointer; transition: background-color .2s, color .2s, transform .2s; }
 .btn:active { transform: scale(.97); }
@@ -63,7 +63,7 @@ h3 { font-size: clamp(22px, 1.9vw, 27px); line-height: 1.35; }
 .btn.s { min-height: 46px; padding-block: 3px; padding-inline: 18px; font-size: 16.5px; gap: 8px; } .btn.s > .ico { width: 24px; height: 24px; } .btn.s.red > .ico:first-child, .btn.s.dish > .ico { width: 34px; height: 34px; padding: 6px; margin-left: -12px; } .btn.s.sgn { padding-inline: 18px 38px; }
 .btn.txt { padding-inline: 8px; } .btn.txt:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .btn.wide { display: flex; width: 100%; }
-/* 選到的用紅蠟筆圈起來 */
+/* 選到的用霧藍蠟筆圈起來 */
 .picky { position: relative; min-height: 46px; padding: 0 16px; font-size: 16.5px; font-weight: 500; white-space: nowrap; }
 .picky::after { content: ""; position: absolute; inset: -3px 0 -4px; background: url(../images/mark/ring.webp) 50%/100% 100% no-repeat; opacity: 0; pointer-events: none; }
 .picky:not([aria-pressed=true], [aria-selected=true]) { text-decoration: underline dotted 2px #b99a78; text-underline-offset: 7px; } .picky:hover { color: var(--red); } .picky:is([aria-pressed=true], [aria-selected=true]) { color: var(--ink); font-weight: 700; } .picky:is([aria-pressed=true], [aria-selected=true])::after { opacity: 1; }

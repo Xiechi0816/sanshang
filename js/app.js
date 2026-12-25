@@ -272,7 +272,7 @@ function idDrawing(g) {
     ${f ? `<g filter="url(#sh)"><path d="M-78 -26H-2V${H + 2}H${W + 58}V${H + 78}H-78Z" fill="url(#st)"/></g><path d="${tick(1)}${tick(0)}" stroke="#4b3a2e" stroke-width="1.6"/><g font-family="Noto Sans TC,sans-serif" font-size="21" font-weight="500" fill="#3b2b20">${nums}</g>` : ""}
     <g filter="url(#sh)"><rect x="${X0}" y="${Y0}" width="${w}" height="${h}" fill="#fff"/></g>
     <svg x="${X0}" y="${Y0}" width="${w}" height="${h}" viewBox="${FIG.cx * FIG.w - cw / 2} ${cy} ${cw} ${ch}" preserveAspectRatio="xMidYMid slice"><rect x="${-FIG.w}" y="${-FIG.h}" width="${FIG.w * 3}" height="${FIG.h * 3}" fill="#fff"/>${figure()}</svg>
-    ${f?.headMin ? `<g stroke="#bf3b1d" stroke-width="3" stroke-dasharray="11 8" fill="none"><path d="M${X0 - 2} ${y1}H${w + 30}M${X0 - 2} ${y2}H${w + 30}"/></g><path d="M${w + 22} ${y1 + 3}V${y2 - 3}" stroke="#bf3b1d" stroke-width="3"/><g font-family="Iansui,Noto Sans TC,sans-serif" fill="#bf3b1d"><text x="${w + 36}" y="${(y1 + y2) / 2 - 6}" font-size="26">頭頂到下巴</text><text x="${w + 36}" y="${(y1 + y2) / 2 + 28}" font-size="30">${f.headMin}–${f.headMax} cm</text></g>` : ""}
+    ${f?.headMin ? `<g stroke="#567486" stroke-width="3" stroke-dasharray="11 8" fill="none"><path d="M${X0 - 2} ${y1}H${w + 30}M${X0 - 2} ${y2}H${w + 30}"/></g><path d="M${w + 22} ${y1 + 3}V${y2 - 3}" stroke="#567486" stroke-width="3"/><g font-family="Iansui,Noto Sans TC,sans-serif" fill="#567486"><text x="${w + 36}" y="${(y1 + y2) / 2 - 6}" font-size="26">頭頂到下巴</text><text x="${w + 36}" y="${(y1 + y2) / 2 + 28}" font-size="30">${f.headMin}–${f.headMax} cm</text></g>` : ""}
     ${f ? "" : `<text x="${W / 2}" y="${Y0 + h - 40}" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="64" fill="#fffdf8">${esc(g.size.slice(0, 3))}</text>`}</svg>`;
 }
 
@@ -349,7 +349,7 @@ function buildGuide() {
 
   // 六個拍照習慣：mk 是蠟筆記號的位置（%）
   const mk = [[], [["arrow", 57, 17, 34, 17, "scaleX(1)"]], [], [["line", 2, 3.5, 96, 5], ["line", 2, 91.5, 96, 5]], [["ring", 30, -3, 40, 106]], []];
-  const alt = ["左半張霧霧的，右半張清楚", "貓面向窗戶，臉是亮的", "左半張放大後糊掉，右半張清楚", "狗的四周留了空間，紅線是會被裁掉的位置", "連拍三張，圈起清楚的那一張", "左半張濾鏡太暗，右半張是原本的顏色"];
+  const alt = ["左半張霧霧的，右半張清楚", "貓面向窗戶，臉是亮的", "左半張放大後糊掉，右半張清楚", "狗的四周留了空間，藍線是會被裁掉的位置", "連拍三張，圈起清楚的那一張", "左半張濾鏡太暗，右半張是原本的顏色"];
   $("#tips").innerHTML = GUIDE.shoot.map((t, i) => `<li><div class="fr"><img src="images/tips/${i + 1}.webp" srcset="images/tips/${i + 1}-s.webp 500w, images/tips/${i + 1}.webp 840w" sizes="(max-width:767px) 40vw, 840px" width="840" height="630" loading="lazy" decoding="async" alt="${alt[i]}">${mk[i].map(([n, x, y, w, h]) => `<i class="mk" style="background-image:url(images/mark/${n}.webp);left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`).join("")}</div><b>${esc(t.title)}</b><p>${esc(t.text)}</p></li>`).join("");
   $("#keep").innerHTML = GUIDE.keep.map((k) => `<li><b>${esc(k.title)}</b><p>${esc(k.text)}</p></li>`).join("") + `<li><p class="fine" style="color:var(--cream-sub)">整理自：${[...new Map(GUIDE.keep.map((k) => [k.source.url, k.source])).values()].map((s) => sources([s])).join("、")}</p></li>`;
 }

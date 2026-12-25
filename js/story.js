@@ -131,15 +131,15 @@ void main(){vec2 h=vec2(cU[id].w,cV[id].w),e=h-abs(l);if(min(e.x,e.y)>hole)disca
 ${water ? ` vec3 c0=mix(vec3(.93,.925,.91),raw,ins),q=enc(mix(tone(li),c0,bare));q+=(1.-q)*flash*(.62+.38*ins);` : ` vec3 q=enc(tone(li));`}
  o=vec4(q+grain(),al);}`;
 
-  // 紅色蠟筆線：一條貼在相紙上的帶子，用紙紋決定哪裡沾得到蠟；收照片時擦掉
+  // 霧藍蠟筆線：一條貼在相紙上的帶子，用紙紋決定哪裡沾得到蠟；收照片時擦掉
   const WAX = [BEND + `in vec2 a;in vec3 b;uniform int id;out vec3 q;out vec2 l;out vec3 N,P;void main(){l=a;q=b;P=bend(id,a,N)+vec3(0.,0.,.004);gl_Position=VP*vec4(P,1.);gl_Position.z=(.89-.09*float(id))*gl_Position.w;}`, LIGHT + `
 in vec3 q;in vec2 l;in vec3 N,P;uniform float upto,wipe;out vec4 o;
 void main(){float t=q.y,w=.17;if(q.x>upto-w*(1.-sqrt(max(0.,1.-t*t))))discard;
  float tooth=texture(noise,l*.13).a*.55+texture(noise,l*.31+.4).a*.45,body=q.z*(1.-pow(abs(t),2.6))+(texture(noise,l*.05).b-.5)*.10,c=smoothstep(tooth-.14,tooth+.16,body*1.04+.02-wipe*1.3);if(c<.01)discard;
- vec3 n=normalize(N);vec2 s=cover(P);float d=pane(P)*s.x*max(dot(n,L),0.)/L.z;vec3 K=mix(vec3(.80,.090,.036),vec3(.63,.045,.017),c*(1.-abs(t))),V=normalize(eye.xyz-P);
+ vec3 n=normalize(N);vec2 s=cover(P);float d=pane(P)*s.x*max(dot(n,L),0.)/L.z;vec3 K=mix(vec3(.158,.297,.405),vec3(.107,.201,.274),c*(1.-abs(t))),V=normalize(eye.xyz-P);
  o=vec4(enc(tone(K*(amb()*s.y+day()*d)+room(P,reflect(-V,n),.5)*.02)),c*.96);}`];
 
-  // 紅色木桿蠟筆：蠟芯、削出來的木頭、六角漆桿。形狀和法線都用算的，削出來的波浪邊才會自然
+  // 霧藍木桿蠟筆：蠟芯、削出來的木頭、六角漆桿。形狀和法線都用算的，削出來的波浪邊才會自然
   const PEN_F = `
 const float SX=1.0471976;float hexr(float t){float f=mod(t,SX)-SX*.5;return min(.352/cos(f),.392);}
 float cone(float z){return z<.0573?sqrt(max(0.,.0049-(.07-z)*(.07-z))):.0688+(z-.0573)*.185;}`;
@@ -150,7 +150,7 @@ void main(){float th=atan(q.y,q.x),f=mod(th,SX)-SX*.5,z=q.z,r=length(q.xy),cn=co
  vec3 n=mix(vec3(cos(an),sin(an),0.),z<.0573?q-vec3(0.,0.,.07):vec3(cos(th),sin(th),-.185),wood);n=ax*normalize(mix(n,vec3(0.,0.,1.),cap));
  vec3 V=normalize(eye.xyz-P);float nv=dot(n,V),al=clamp(nv/(fwidth(nv)*1.4+.0001),0.,1.);if(al<.01)discard;
  float g1=texture(noise,vec2(th*.55,z*.035)).a,g2=texture(noise,vec2(th*1.9,z*.02+.4)).a;
- vec3 grainy=vec3(.70,.465,.260)*(.70+.34*g1+.26*g2),wax=vec3(.62,.060,.024)*(.92+.16*texture(noise,q.xy*.9+z*.7).a),K=mix(vec3(.47,.031,.012),vec3(.050,.024,.015),tail);
+ vec3 grainy=vec3(.70,.465,.260)*(.70+.34*g1+.26*g2),wax=vec3(.112,.210,.286)*(.92+.16*texture(noise,q.xy*.9+z*.7).a),K=mix(vec3(.079,.148,.203),vec3(.050,.024,.015),tail);
  K=mix(K,vec3(.78,.69,.55),smoothstep(-fz,fz,z-14.46)*smoothstep(-fz,fz,14.58-z));K*=1.-.45*(1.-smoothstep(0.,.05,abs(hexr(th)-cn)))*(1.-wood);
  float lead=max(1.-smoothstep(-.185*fz,.185*fz,cn-.195-.008*sin(th*3.+1.)),cap*(1.-smoothstep(.185,.205,r)));K=mix(K,grainy,max(wood,cap*(1.-smoothstep(.325,.345,r))));K=mix(K,wax,lead);
  float raw=max(wood,cap),gl=mix(.05,.012,raw),ro=mix(.07,.5,raw);
