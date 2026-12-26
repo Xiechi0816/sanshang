@@ -118,6 +118,25 @@ h3 { font-size: clamp(22px, 1.9vw, 27px); line-height: 1.35; }
 .go-n { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 26px; font-size: 16.5px; line-height: 1.5; }
 .go-n .ico { width: 24px; height: 24px; color: var(--red); } .go-n b { font-weight: 700; }
 
+/* ---------- 店裡的影片：貼在牆上的大相片，和片尾同一個樣子 ---------- */
+.film { padding-bottom: clamp(78px, 8vw, 124px); }
+.film-g { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 950px); gap: clamp(36px, 4.4vw, 66px); align-items: center; }
+.film h2 { font-size: clamp(31px, 3.7vw, 54px); }
+.film .lead { margin-top: 18px; }
+.film-p { position: relative; justify-self: center; width: 100%; max-width: max(480px, (100vh - 90px) * 1.78); padding: 16px 16px 0; background: var(--white); box-shadow: var(--sh); transform: rotate(-.9deg); transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.film-p.on { transform: none; }   /* 開始播就把相片擺正 */
+.film-p::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -21px; width: 176px; height: 42px; margin-left: -88px; transform: rotate(-1.4deg); background: linear-gradient(90deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 22% 74%, rgba(30, 20, 14, .08)), rgba(86, 116, 134, .93); clip-path: polygon(0 0, 100% 0, 97% 12.5%, 100% 25%, 97% 37.5%, 100% 50%, 97% 62.5%, 100% 75%, 97% 87.5%, 100% 100%, 0 100%, 3% 87.5%, 0 75%, 3% 62.5%, 0 50%, 3% 37.5%, 0 25%, 3% 12.5%); }
+.film-s { position: relative; display: block; overflow: hidden; background: var(--coffee); }
+.film-s img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.film-s:hover img { transform: scale(1.015); }
+.film-b { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 0 0 6px var(--white), 0 0 0 9px var(--red), 0 16px 34px 6px rgba(20, 10, 4, .5); transition: transform .25s, background-color .2s; }
+.film-s:hover .film-b { background: var(--red-d); transform: scale(1.05); } .film-s:active .film-b { transform: scale(.96); }
+.film-b .ico { width: 58px; height: 58px; }
+.film-p video { display: block; width: 100%; aspect-ratio: 16/9; background: #17100b; }
+.film-p figcaption { position: relative; display: grid; place-items: center; height: 78px; }
+.film-p b { font: 400 34px/1.2 var(--hand); letter-spacing: .06em; color: #43352b; }
+.film-p i { position: absolute; right: 2px; bottom: 12px; font: 400 14px/1.4 var(--sans); color: var(--sub); }
+
 /* ---------- 洗照片價格：亞麻布上攤開的照片 ---------- */
 .price { position: relative; overflow: clip; padding: clamp(76px, 8vw, 122px) 0 clamp(64px, 7vw, 104px); background: url(../images/weave.webp) 0 0/450px, url(../images/linen.webp) 50% 50%/cover #fff; background-blend-mode: multiply; }
 .price-g { display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); gap: 44px clamp(48px, 7.4vw, 112px); align-items: start; }
@@ -435,6 +454,7 @@ ul.plain { padding: 20px 0; }
   .mn-f { grid-column: 1/-1; display: flex; align-items: center; gap: 9px; margin: 14px calc(-1 * var(--pad)) 0; padding: 12px var(--pad); background: var(--ink); color: var(--cream); font-size: 15.5px; line-height: 1.5; font-weight: 500; } .mn-f .ico { flex: none; width: 24px; height: 24px; } .links .mn-f a { margin-left: auto; padding: 9px 0; font-size: 19px; font-weight: 700; text-decoration: underline dotted 2px rgba(251, 244, 233, .5); text-underline-offset: 7px; } .mn-f a::after { display: none; }
   .menu-btn { display: inline-flex; } .nav .btn .ico { display: block; } .nav .n-food { margin-left: auto; } .nav .n-food + .btn { margin-left: -6px; } .nav:has(.links.on) { background: var(--paper); color: var(--ink); } .nav:has(.links.on) .brand span { text-shadow: none; } .nav:has(.links.on) .menu-btn { background: var(--ink); color: var(--cream); }
   .tiles, .tips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .film-g { grid-template-columns: minmax(0, 1fr); gap: 46px; }
   .price-g { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: 36px 40px; } .pile { align-self: start; margin-top: 40px; }
   .ticket { grid-column: 1/-1; }
   .room { display: flex; flex-direction: column-reverse; } .room-t { position: relative; top: 0; padding: 90px 0 36px; } .room-t .lead { max-width: none; }
@@ -462,6 +482,10 @@ ul.plain { padding: 20px 0; }
   .go { padding: 24px 0 56px; } .go-a { grid-template-columns: 1fr; gap: 22px; } .go-a a { height: 216px; } .g-up { margin-right: 12px; padding-left: var(--pad); } .g-fd { margin-left: 12px; padding-right: 16px; } .go-t b { font-size: 31px; } .go-t i { font-size: 15.5px; line-height: 1.55; margin: 4px 0 12px; max-width: 10.5em; } .go-t em { font-size: 15px; }
   .g-up img { width: 53%; right: -1%; } .g-fd img { width: 57%; left: -12%; }
   .go-b { margin-top: 40px; row-gap: 26px; } .go-b a { padding: 8px 2px 0; } .go-b a::before { width: 80px; height: 80px; margin-left: -40px; } .go-b .ico { width: 64px; height: 64px; padding: 14px; } .go-b b { font-size: 17px; margin-top: 11px; } .go-b i { font-size: 14px; }
+  .film { padding-bottom: 60px; } .film h2 { font-size: 29px; } .film .lead { margin-top: 10px; } .film-br { display: none; } .film-g { gap: 32px; }
+  .film-p { width: calc(100% + 2 * var(--pad) - 16px); margin-inline: calc(-1 * var(--pad) + 8px); padding: 8px 8px 0; transform: rotate(-.6deg); } .film-p::before { top: -14px; width: 104px; height: 28px; margin-left: -52px; }
+  .film-b { width: 72px; height: 72px; margin: -36px 0 0 -36px; box-shadow: 0 0 0 4px var(--white), 0 0 0 6px var(--red), 0 10px 22px 4px rgba(20, 10, 4, .5); } .film-b .ico { width: 40px; height: 40px; }
+  .film-p figcaption { height: 54px; } .film-p b { font-size: 23px; } .film-p i { bottom: 6px; }
   .price { padding-top: 64px; background-size: 320px, auto 100%; background-position: 0 0, 100% 0; }
   .price-g { grid-template-columns: 1fr; gap: 40px; }
   .pile { width: 104%; margin: 0 -2%; } .price-t { padding-top: 0; } .ticket { grid-column: 1; }

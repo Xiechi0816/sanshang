@@ -14,9 +14,11 @@
 | 服務項目 | `js/config.js` 的 `SERVICES`、`js/content.js` 的 `SERVICE_MORE` |
 | 證件照規格、洗照片教學、場合、常見問題、怎麼來 | `js/content.js` |
 | 過年休息日期（一年改一次，國定假日照常營業） | `js/config.js` 的 `closed` |
+| 店裡的影片 | `video/film.mp4`（電腦，1080p）、`video/film-phone.mp4`（手機，720p），封面 `images/film/` 兩張，標題和說明在 `index.html` 的 `#film` |
 
 - 電話有兩個欄位：一個是畫面上看到的，一個是按下去撥出的號碼，兩個都要改。
 - 價格、營業時間、服務項數也寫在 `index.html` 開頭給搜尋引擎看的文字裡，要一起改。
+- 換影片時兩支都要換，並換成新檔名（`index.html` 的 `#film` 裡 `href` 和 `data-phone` 跟著改），客人才不會看到舊的。影片要 H.264、開頭帶 faststart，一支不要超過 50 MB。
 - 改過 `css/` 或 `js/` 的檔案後，把 `index.html` 裡那個檔名後面的 `?v=…` 換成別的字，客人才會馬上拿到新檔。
 - 換網址時，`index.html` 開頭的 `canonical`、`og:url`、`og:image`、下方 `application/ld+json` 裡的網址，以及 `404.html`、`sitemap.xml` 都要一起改。
 

@@ -400,6 +400,18 @@ function buildMisc() {
   if (slide) { pile.classList.add("slide"); const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); pile.style.setProperty("--p", 1); } }, { rootMargin: "0px 0px -34% 0px" }); io.observe(pile); }
 }
 
+/* ---------- 店裡的影片：按了才載入，沒按就不會用到客人的流量；手機拿小檔 ---------- */
+function buildFilm() {
+  const a = $(".film-s"); if (!a) return;
+  const box = a.parentElement, phone = matchMedia("(max-width:767px),(max-height:500px)");
+  a.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault();
+    const v = Object.assign(document.createElement("video"), { controls: true, playsInline: true, ariaLabel: "店裡的影片", poster: $("img", a).currentSrc, src: phone.matches ? a.dataset.phone : a.href });
+    v.addEventListener("error", () => { v.remove(); a.hidden = false; box.classList.remove("on"); toast("影片沒有載入，請再按一次"); });
+    a.hidden = true; box.prepend(v); box.classList.add("on"); v.play().catch(() => {}); v.focus({ preventScroll: true });
+  });
+}
+
 /* ---------- 手機：下面的區塊先不排版，趁空檔一段一段補 ----------
    網頁一打開只排看得到的部分，不會整個卡住。各段先用預估高度佔位（_tools/heights.json）。
    中文字第一次出現時，瀏覽器要逐字量寬度，這是排版最花時間的地方；先用畫布一次量 20 個字，每次約 1 毫秒，量完再放開那一段。 */
@@ -444,7 +456,7 @@ function buildMotion() {
   heads.forEach((h) => { h.innerHTML = h.innerHTML.split(/<br\s*\/?>/i).map((l, i) => `<span class="ln"><span style="--n:${i}">${l}</span></span>`).join(""); });
   once(heads, "rv-h");
   once($$("#tiles li"), "rv-t", true);
-  once($$(".st3 figure, .id-pic, .cmp, .strip .ph0, .tips .fr, .al-p .ph"), "rv-p", true);
+  once($$(".film-s, .st3 figure, .id-pic, .cmp, .strip .ph0, .tips .fr, .al-p .ph"), "rv-p", true);
   once($$("#wall"), "rv-w");
   once([$(".shelf-p")], "rv-s");
   document.documentElement.classList.add("mo");
@@ -468,4 +480,4 @@ buildOccasions();
 buildId();
 renderWall(); renderSize();
 buildGuide();
-buildFaq(); buildMisc(); buildPhrases(); buildMotion(); settle(); setTimeout(checkFonts, 3000);
+buildFaq(); buildMisc(); buildFilm(); buildPhrases(); buildMotion(); settle(); setTimeout(checkFonts, 3000);
